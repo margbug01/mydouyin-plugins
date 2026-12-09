@@ -1,0 +1,9 @@
+{
+  "labelEn": "Dongpian",
+  "author": "MyDouyin Official",
+  "description": "聚合电影、剧集、动漫、综艺、竖屏短剧与追剧周表，支持自然语言 AI 剧情找片与多线路弹幕播放",
+  "descriptionEn": "Movies, series, anime, variety, vertical short dramas, release schedule, streaming AI plot finder, and multi-line danmaku",
+  "tags": ["官方精选", "AI 找片", "竖屏短剧", "追剧周表", "弹幕"],
+  "tagsEn": ["Official", "AI Finder", "Short Dramas", "Schedule", "Danmaku"],
+  "official": true
+}

@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check TypeScript types
+        run: npx --yes --package typescript@5.7.3 tsc -p tsconfig.json --noEmit
+      - name: Verify deterministic .mdp packages and index.json
+        run: python3 scripts/build-market.py --check

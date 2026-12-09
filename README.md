@@ -1,0 +1,58 @@
+# mydouyin-plugins
+
+Official TypeScript plugin repository for [MyDouyin](https://github.com/margbug01/MyDouyin), executed on the embedded pure-Go `moejs` runtime across macOS, Windows, Linux, NAS Companion, and Android TV.
+
+## Install in MyDouyin
+
+Open **设置** and select **插件市场** in MyDouyin:
+
+1. Click **一键安装** on any listed plugin card to pull and mount it without restarting the app.
+2. To subscribe directly to this repository index, paste the index URL into **直链拉取与市场源** and click **拉取安装**:
+
+```text
+https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/index.json
+```
+
+You can also install a single plugin directory straight from GitHub or the terminal:
+
+```bash
+mydouyin plugin install https://github.com/margbug01/mydouyin-plugins/tree/main/plugins/dongpian
+```
+
+## Repository layout
+
+- `plugins/<id>/manifest.json`: Plugin identity, capabilities, channels, network policy, and filters.
+- `plugins/<id>/market.json`: Plugin Market card description, bilingual labels, and tags.
+- `plugins/<id>/plugin.ts`: TypeScript entry module compiled directly by `moejs`.
+- `plugins/<id>/icon.svg` and `icon.png`: Vector and `128x128` raster icons.
+- `types/mydouyin-plugin.d.ts`: Global `host` bindings and hook type definitions.
+- `dist/<id>-<version>.mdp`: Deterministic packaged plugin archives with SHA-256 verification.
+- `index.json`: Generated Plugin Market index.
+
+## Add or update a plugin
+
+1. Create or edit `plugins/<id>/manifest.json`, `plugins/<id>/market.json`, and `plugins/<id>/plugin.ts`.
+2. Bump `version` in `plugins/<id>/manifest.json` whenever you change packaged files.
+3. Run the TypeScript check and MyDouyin runtime probe:
+
+```bash
+npx --yes --package typescript@5.7.3 tsc -p tsconfig.json --noEmit
+mydouyin plugin verify --probe ./plugins/<id>
+```
+
+4. Rebuild `dist/*.mdp` and `index.json`:
+
+```bash
+python3 scripts/build-market.py
+python3 scripts/build-market.py --check
+```
+
+5. To sync the built archives and `index.json` to Cloudflare R2 (`https://dl.imclawd.tech/mydouyin/plugins/index.json`), run:
+
+```bash
+./scripts/publish-r2.sh
+```
+
+## License
+
+Apache License 2.0. See `LICENSE`.

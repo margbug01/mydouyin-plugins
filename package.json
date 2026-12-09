@@ -1,0 +1,13 @@
+{
+  "name": "mydouyin-plugins",
+  "private": true,
+  "description": "TypeScript plugins for the MyDouyin moejs runtime",
+  "scripts": {
+    "build": "python3 scripts/build-market.py",
+    "check": "python3 scripts/build-market.py --check",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}
