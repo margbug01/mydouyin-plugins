@@ -223,7 +223,7 @@ export interface PluginHooks {
 	resolveEpisode?(episodeToken: string): Promise<EpisodeResolve>;
 	resolveLine?(ticket: string): Promise<LineOption>;
 	resolvePlayable?(episodeToken: string, preferredProviderId: string): Promise<ResolvedStream>;
-	danmaku?(episodeId: string, emitBatch?: (batch: DanmakuItem[]) => void): Promise<DanmakuItem[]>;
+	danmaku?(episodeId: string, emitBatch?: (batch: DanmakuItem[]) => boolean | void): Promise<DanmakuItem[]>;
 	aiSearch?(prompt: string, emitDelta?: (chunk: string) => void): Promise<AISearchResult>;
 	authStatus?(): Promise<AuthInfo>;
 	importCookie?(raw: string): Promise<void> | void;

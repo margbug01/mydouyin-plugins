@@ -5,7 +5,7 @@
       "name": "MyDongpian",
       "label": "懂片帝",
       "labelEn": "Dongpian",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": "MyDouyin Official",
       "description": "聚合电影、剧集、动漫、综艺、竖屏短剧与追剧周表，支持自然语言 AI 剧情找片与多线路弹幕播放",
       "descriptionEn": "Movies, series, anime, variety, vertical short dramas, release schedule, streaming AI plot finder, and multi-line danmaku",
@@ -38,8 +38,8 @@
         "Danmaku"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/dongpian/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/dongpian-0.1.1.mdp",
-      "sha256": "b7e628afca8d675205d5308d25124ff6f932fed9a7835707f083cb94709172a2",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/dongpian-0.1.2.mdp",
+      "sha256": "f8d6569ee0f0e3bbb9e803ddd4c6b2aae972c18f1b861eb1e6265b37d1a76a14",
       "official": true
     }
   ]
