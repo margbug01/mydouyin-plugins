@@ -47,7 +47,7 @@
       "name": "MyRadio",
       "label": "网络电台",
       "labelEn": "Radio",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": "MyDouyin Official",
       "description": "聚合全球网络电台与直播广播（Radio Browser），支持华语电台、音乐流派、新闻资讯与全球广播按地区筛选收听",
       "descriptionEn": "Global live internet radio directory powered by Radio Browser with Chinese, music, news, and country channels",
@@ -75,8 +75,8 @@
         "Live Audio"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/radio/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/radio-0.1.0.mdp",
-      "sha256": "8333941a77af1e320f241f7c6d35e5fda92ee4ead73093cbb9e48131a8565bc0",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/radio-0.1.1.mdp",
+      "sha256": "8591213a74aa342fd62e046131bd31db465445678ad565c8bc5704048a379d8d",
       "official": true
     }
   ]
