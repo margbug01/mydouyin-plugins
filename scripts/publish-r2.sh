@@ -63,4 +63,11 @@ for icon in "$repo"/plugins/*/icon.png; do
 done
 
 put_obj "$stage/index.json" "index.json" "application/json; charset=utf-8" "no-cache"
+if [[ ${R2_PRUNE:-1} != 0 && -f "$repo/scripts/prune-r2.py" ]]; then
+	prune_flags=(--bucket "$bucket" --prefix "$prefix")
+	if [[ $dry_run -eq 1 ]]; then
+		prune_flags+=(--dry-run)
+	fi
+	python3 "$repo/scripts/prune-r2.py" "${prune_flags[@]}"
+fi
 printf 'Published plugin market index to %s/index.json\n' "$public_url"
