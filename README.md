@@ -19,6 +19,11 @@ You can also install a single plugin directory straight from GitHub or the termi
 mydouyin plugin install https://github.com/margbug01/mydouyin-plugins/tree/main/plugins/dongpian
 ```
 
+## Available plugins
+
+- `dongpian` (**MyDongpian / 懂片帝**): Movies, series, anime, variety, vertical short dramas, release schedule, AI plot finder, and multi-line danmaku.
+- `radio` (**MyRadio / 网络电台**): Global live internet radio directory powered by [Radio Browser](https://www.radio-browser.info/), with Chinese, music, news, and country channels plus live audio streaming.
+
 ## Repository layout
 
 - `plugins/<id>/manifest.json`: Plugin identity, capabilities, channels, network policy, and filters.

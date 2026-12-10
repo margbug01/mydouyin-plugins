@@ -177,7 +177,9 @@ export interface EpisodeResolve {
 
 export interface ResolvedStream {
 	stream_url: string;
+	/** Stream media kind, e.g. "m3u8", "mp4", "live", "live_audio", "live_hls", "audio", "mp3", "aac". */
 	url_kind: string;
+	is_live?: boolean;
 	provider_id?: string;
 	label?: string;
 	headers?: Record<string, string>;
