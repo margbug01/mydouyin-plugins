@@ -118,22 +118,57 @@ const SHELF_DEFS: Array<{ id: string; title: string; subtitle: string; slugs: st
 interface CdnDef {
   id: string;
   name: string;
+  tag: string;
   domain: string;
 }
 
 // VDN 给的播放地址按频道落在不同前缀（ldn/ldo/ld/l14…）的这几家 CDN 上，按域名认出是哪家。
+// tag 是该家 CDN 在主机名里的缩写（网宿是 cnc，不是 wsc）。
 const CDN_DEFS: CdnDef[] = [
-  { id: "txy", name: "腾讯云", domain: ".liveplay.myqcloud.com" },
-  { id: "ks", name: "金山云", domain: ".kcdnvip.com" },
-  { id: "ali", name: "阿里云", domain: ".myalicdn.com" },
-  { id: "wsc", name: "网宿", domain: ".wscdns.com" },
-  { id: "byte", name: "火山引擎", domain: ".volcfcdn.com" },
-  { id: "bd", name: "百度云", domain: ".bdydns.com" },
+  { id: "txy", name: "腾讯云", tag: "txy", domain: "liveplay.myqcloud.com" },
+  { id: "ks", name: "金山云", tag: "ks", domain: "v.kcdnvip.com" },
+  { id: "ali", name: "阿里云", tag: "ali", domain: "v.myalicdn.com" },
+  { id: "wsc", name: "网宿", tag: "cnc", domain: "v.wscdns.com" },
+  { id: "byte", name: "火山引擎", tag: "byte", domain: "volcfcdn.com" },
+  { id: "bd", name: "百度云", tag: "bd", domain: "a.bdydns.com" },
 ];
 
 function cdnFor(url: string, index: number): CdnDef {
-  const hit = CDN_DEFS.find((c) => url.includes(c.domain + "/"));
-  return hit || { id: `src${index + 1}`, name: `线路 ${index + 1}`, domain: "" };
+  let host = "";
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch {
+    // 不是合法地址时按未知来源处理。
+  }
+  const hit = CDN_DEFS.find((c) => host === c.domain || host.endsWith("." + c.domain));
+  return hit || { id: `src${index + 1}`, name: `线路 ${index + 1}`, tag: "", domain: "" };
+}
+
+// VDN 每次只给主用和备用两家 CDN，而同一路径/前缀在六家主机上都可用。把每条地址
+// 按同一路径扩展到全部 CDN，这样播放器记住的线路（如 cdn-txy）切到别的频道时仍在，
+// 不会每次打开都提示“所选线路暂不可用”再回退。顺序固定，主线路始终是同一家（腾讯云）。
+function expandCdnMasters(master: string): Array<{ cdn: CdnDef; url: string }> {
+  let u: URL;
+  try {
+    u = new URL(master);
+  } catch {
+    return [];
+  }
+  const parts = u.pathname.split("/").filter(Boolean);
+  if (parts.length < 2 || !/cctvwbcd$/.test(parts[0])) {
+    // hlslive 这类另一种路径家族：只保留 VDN 给的地址。
+    return [{ cdn: cdnFor(master, 0), url: master }];
+  }
+  const hostPrefix = parts[0]; // ldncctvwbcd / ldocctvwbcd / ldcctvwbcd / l14cctvwbcd
+  const rest = parts.slice(1).join("/");
+  const out: Array<{ cdn: CdnDef; url: string }> = [];
+  for (const cdn of CDN_DEFS) {
+    out.push({
+      cdn,
+      url: `https://${hostPrefix}${cdn.tag}.${cdn.domain}/${hostPrefix}/${rest}${u.search}`,
+    });
+  }
+  return out;
 }
 
 const POSTER_HOST = "piccpndali.v.myalicdn.com";
@@ -841,7 +876,17 @@ async function buildChannelLines(ch: ChannelDef): Promise<BuiltLines> {
   if (!vdn.play && vdn.masters.length === 0) {
     throw new Error(vdn.tip || "央视暂不支持播放该时段内容");
   }
-  const probed = await Promise.all(vdn.masters.map((url, i) => probeMaster(cdnFor(url, i), url)));
+  const candidates: Array<{ cdn: CdnDef; url: string }> = [];
+  const seenCandidates = new Set<string>();
+  for (const url of vdn.masters) {
+    for (const cand of expandCdnMasters(url)) {
+      const key = cand.url.toLowerCase();
+      if (seenCandidates.has(key)) continue;
+      seenCandidates.add(key);
+      candidates.push(cand);
+    }
+  }
+  const probed = await Promise.all(candidates.map((c) => probeMaster(c.cdn, c.url)));
   const usable = probed.filter((p) => p.ok);
   if (usable.length === 0) {
     throw new Error("该频道暂无可用直播流，请稍后重试");
