@@ -974,6 +974,23 @@ async function buildChannelLines(ch: ChannelDef): Promise<BuiltLines> {
   const weightAt = (idx: number) => Math.max(10, 100 - idx * 8);
 
   const publicURLs = PUBLIC_SOURCES[ch.slug] || [];
+  // 官方 VDN 线路是 H5E 加密视频：只有宿主声明 cctvH5E（装了解密器的桌面端）时才排在
+  // 前面；其他宿主放在前面只会“有声没画”，所以明文公共源优先。
+  const decrypts = Boolean(host.config().cctvH5E);
+  const pushPublic = (weightOf: (i: number) => number) =>
+    publicURLs.forEach((url, i) => {
+      pushLine({
+        id: `public-${i + 1}`,
+        provider_id: `public-${i + 1}`,
+        label: `公共源 ${i + 1}`,
+        url,
+        url_kind: "live_hls",
+        resolve_required: false,
+        preference_weight: weightOf(i),
+        quality: "公共源",
+      });
+    });
+  if (!decrypts) pushPublic((i) => 1000 - i);
 
   let primaryCdnId = "public";
   let vdn: VdnLive | null = null;
@@ -1064,21 +1081,7 @@ async function buildChannelLines(ch: ChannelDef): Promise<BuiltLines> {
       });
     }
   }
-  // Public CDN lines are only a fallback for older apps that cannot decrypt
-  // the current H5E streams. The app now decrypts the official cdrm lines, so
-  // keep official CDNs first and the clear public lines at lower weights.
-  publicURLs.forEach((url, i) => {
-    pushLine({
-      id: `public-${i + 1}`,
-      provider_id: `public-${i + 1}`,
-      label: `公共源 ${i + 1}`,
-      url,
-      url_kind: "live_hls",
-      resolve_required: false,
-      preference_weight: Math.max(6, 9 - i),
-      quality: "公共源",
-    });
-  });
+  if (decrypts) pushPublic((i) => Math.max(6, 9 - i));
   if (lines.length === 0) {
     throw new Error("该频道暂无可用直播流，请稍后重试");
   }

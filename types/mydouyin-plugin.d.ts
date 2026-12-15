@@ -2,7 +2,7 @@ export {};
 
 declare global {
 	const host: {
-		config(): { baseUrl: string; proxyUrl: string; direct: boolean; hevcAudioProbe?: boolean };
+		config(): { baseUrl: string; proxyUrl: string; direct: boolean; hevcAudioProbe?: boolean; cctvH5E?: boolean };
 		hmacSHA256Hex(secret: string, message: string): string;
 		sha256Hex(message: string): string;
 		md5Hex(message: string): string;
