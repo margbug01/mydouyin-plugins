@@ -72,6 +72,99 @@ const CHANNELS: ChannelDef[] = [
 
 const CHANNEL_BY_SLUG = new Map<string, ChannelDef>(CHANNELS.map((c) => [c.slug, c]));
 
+// 官方 VDN 的视频分片是 H5E 加密的（H.264 NAL 层 TEA，系统播放器解出来只有灰画面）。
+// 这里补上实测可播放、不带 DRM 的公开源，作为优先线路；官源继续保留在后面兜底。
+const PUBLIC_SOURCES: Record<string, string[]> = {
+  "cctv1": [
+    "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-1-HQ/G_CCTV-1-HQ.m3u8",
+    "http://122.136.195.178:8085/hls/1/index.m3u8",
+    "http://221.7.175.154:8445/tsfile/live/1000_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "cctv2": [
+    "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-2-HQ/G_CCTV-2-HQ.m3u8",
+    "http://221.7.175.154:8445/tsfile/live/1001_1.m3u8?key=txiptv&playlive=1&authid=0",
+    "http://122.136.195.178:8085/hls/2/index.m3u8"
+  ],
+  "cctv3": [
+    "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-3-HQ/G_CCTV-3-HQ.m3u8",
+    "http://221.7.175.154:8445/tsfile/live/1002_1.m3u8?key=txiptv&playlive=1&authid=0",
+    "http://153.0.171.163:9901/tsfile/live/1002_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "cctv4": [
+    "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-4-HQ/G_CCTV-4-HQ.m3u8",
+    "http://221.7.175.154:8445/tsfile/live/1003_1.m3u8?key=txiptv&playlive=1&authid=0",
+    "http://122.136.195.178:8085/hls/4/index.m3u8"
+  ],
+  "cctv5": [
+    "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-5-HQ/G_CCTV-5-HQ.m3u8",
+    "http://120.238.94.82:9901/tsfile/live/1030_1.m3u8"
+  ],
+  "cctv5plus": [
+    "http://113.26.251.182:8009/hls/18/index.m3u8",
+    "https://php.jdshipin.com/TVOD/iptv.php?id=cctv5p"
+  ],
+  "cctv6": [
+    "http://58.54.146.106:85/tsfile/live/0006_1.m3u8?key=txiptv&playlive=1&authid=0",
+    "http://124.90.45.52:9901/tsfile/live/1017_1.m3u8?key=txiptv&playlive=1&authid=0",
+    "http://112.99.193.34:9901/tsfile/live/0006_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "cctv7": [
+    "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-7-HQ/G_CCTV-7-HQ.m3u8",
+    "http://122.136.195.178:8085/hls/7/index.m3u8",
+    "http://221.7.175.154:8445/tsfile/live/1005_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "cctv8": [
+    "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-8-HQ/G_CCTV-8-HQ.m3u8",
+    "http://122.136.195.178:8085/hls/8/index.m3u8",
+    "http://153.0.171.163:9901/tsfile/live/1007_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "cctvjilu": [
+    "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-9-HQ/G_CCTV-9-HQ.m3u8",
+    "http://122.136.195.178:8085/hls/9/index.m3u8",
+    "http://221.7.175.154:8445/tsfile/live/1007_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "cctv10": [
+    "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-10-HQ/G_CCTV-10-HQ.m3u8",
+    "http://118.193.115.2:9901/tsfile/live/0010_1.m3u8?key=txiptv",
+    "http://222.223.41.27:8888/hls/10/index.m3u8"
+  ],
+  "cctv11": [
+    "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-11-HQ/G_CCTV-11-HQ.m3u8",
+    "http://122.136.195.178:8085/hls/11/index.m3u8",
+    "http://222.223.41.27:8888/hls/11/index.m3u8"
+  ],
+  "cctv12": [
+    "http://122.136.195.178:8085/hls/12/index.m3u8",
+    "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-12-HQ/G_CCTV-12-HQ.m3u8",
+    "http://221.7.175.154:8445/tsfile/live/1010_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "cctv13": [
+    "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-13-HQ/G_CCTV-13-HQ.m3u8",
+    "http://122.136.195.178:8085/hls/13/index.m3u8",
+    "http://221.7.175.154:8445/tsfile/live/1011_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "cctvchild": [
+    "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-14-HQ/G_CCTV-14-HQ.m3u8",
+    "http://222.223.41.27:8888/hls/14/index.m3u8",
+    "http://122.136.195.178:8085/hls/14/index.m3u8"
+  ],
+  "cctv15": [
+    "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-15-HQ/G_CCTV-15-HQ.m3u8",
+    "http://122.136.195.178:8085/hls/15/index.m3u8",
+    "http://222.223.41.27:8888/hls/15/index.m3u8"
+  ],
+  "cctv16": [
+    "https://168.sryze.cc/163189/cctv16",
+    "https://php.jdshipin.com/TVOD/iptv.php?id=cctv16"
+  ],
+  "cctv17": [
+    "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-17-HQ/G_CCTV-17-HQ.m3u8",
+    "http://122.136.195.178:8085/hls/17/index.m3u8",
+    "http://221.7.175.154:8445/tsfile/live/1009_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ]
+};
+
+
 const HOT_SLUGS = ["cctv1", "cctv13", "cctv5", "cctv6", "cctv3", "cctv8"];
 
 const SHELF_DEFS: Array<{ id: string; title: string; subtitle: string; slugs: string[] }> = [
@@ -870,30 +963,6 @@ interface BuiltLines {
 }
 
 async function buildChannelLines(ch: ChannelDef): Promise<BuiltLines> {
-  const vdn = await fetchVdn(ch);
-  // 官方网页播放器在部分节目时段返回 play=0（“由于播出安排变更…”），但 CDN
-  // 线路往往仍在正常播出。只要 VDN 给了地址就继续探测，不因这个提示放弃线路。
-  if (!vdn.play && vdn.masters.length === 0) {
-    throw new Error(vdn.tip || "央视暂不支持播放该时段内容");
-  }
-  const candidates: Array<{ cdn: CdnDef; url: string }> = [];
-  const seenCandidates = new Set<string>();
-  for (const url of vdn.masters) {
-    for (const cand of expandCdnMasters(url)) {
-      const key = cand.url.toLowerCase();
-      if (seenCandidates.has(key)) continue;
-      seenCandidates.add(key);
-      candidates.push(cand);
-    }
-  }
-  const probed = await Promise.all(candidates.map((c) => probeMaster(c.cdn, c.url)));
-  const usable = probed.filter((p) => p.ok);
-  if (usable.length === 0) {
-    throw new Error("该频道暂无可用直播流，请稍后重试");
-  }
-  const primary = usable[0];
-  const backups = usable.slice(1);
-
   const lines: LineOption[] = [];
   const seenUrl = new Set<string>();
   const pushLine = (line: LineOption) => {
@@ -904,62 +973,114 @@ async function buildChannelLines(ch: ChannelDef): Promise<BuiltLines> {
   };
   const weightAt = (idx: number) => Math.max(10, 100 - idx * 8);
 
-  // 主 CDN：自适应线路 + 最多两条最高码率变体。
-  pushLine({
-    id: `cdn-${primary.cdn.id}`,
-    provider_id: `cdn-${primary.cdn.id}`,
-    label: `${primary.cdn.name} · 自适应`,
-    url: primary.masterUrl,
-    url_kind: "live_hls",
-    resolve_required: false,
-    preference_weight: weightAt(lines.length),
-    quality: "自适应",
+  const publicURLs = PUBLIC_SOURCES[ch.slug] || [];
+  publicURLs.forEach((url, i) => {
+    pushLine({
+      id: `public-${i + 1}`,
+      provider_id: `public-${i + 1}`,
+      label: `公共源 ${i + 1}`,
+      url,
+      url_kind: "live_hls",
+      resolve_required: false,
+      preference_weight: 1000 - i,
+      quality: "公共源",
+    });
   });
-  for (let vi = 0; vi < Math.min(2, primary.variants.length); vi++) {
-    const v = primary.variants[vi];
-    const ql = variantQualityLabel(v, vi);
-    pushLine({
-      id: `cdn-${primary.cdn.id}-v${vi}`,
-      provider_id: `cdn-${primary.cdn.id}-v${vi}`,
-      label: `${primary.cdn.name} · ${ql}`,
-      url: v.url,
-      url_kind: "live_hls",
-      resolve_required: false,
-      preference_weight: weightAt(lines.length),
-      quality: ql,
-    });
+
+  let primaryCdnId = "public";
+  let vdn: VdnLive | null = null;
+  try {
+    vdn = await fetchVdn(ch);
+  } catch (e) {
+    if (publicURLs.length === 0) throw e;
+  }
+  if (vdn) {
+    // 官方网页播放器在部分节目时段返回 play=0（“由于播出安排变更…”），但 CDN
+    // 线路往往仍在正常播出。只要 VDN 给了地址就继续探测，不因这个提示放弃线路。
+    if (!vdn.play && vdn.masters.length === 0 && publicURLs.length === 0) {
+      throw new Error(vdn.tip || "央视暂不支持播放该时段内容");
+    }
+    const candidates: Array<{ cdn: CdnDef; url: string }> = [];
+    const seenCandidates = new Set<string>();
+    for (const url of vdn.masters) {
+      for (const cand of expandCdnMasters(url)) {
+        const key = cand.url.toLowerCase();
+        if (seenCandidates.has(key)) continue;
+        seenCandidates.add(key);
+        candidates.push(cand);
+      }
+    }
+    const probed = await Promise.all(candidates.map((c) => probeMaster(c.cdn, c.url)));
+    const usable = probed.filter((p) => p.ok);
+    if (usable.length === 0 && publicURLs.length === 0) {
+      throw new Error("该频道暂无可用直播流，请稍后重试");
+    }
+    if (usable.length > 0) {
+      const primary = usable[0];
+      const backups = usable.slice(1);
+      primaryCdnId = primary.cdn.id;
+
+      // 主 CDN：自适应线路 + 最多两条最高码率变体。
+      pushLine({
+        id: `cdn-${primary.cdn.id}`,
+        provider_id: `cdn-${primary.cdn.id}`,
+        label: `${primary.cdn.name} · 自适应`,
+        url: primary.masterUrl,
+        url_kind: "live_hls",
+        resolve_required: false,
+        preference_weight: weightAt(lines.length),
+        quality: "自适应",
+      });
+      for (let vi = 0; vi < Math.min(2, primary.variants.length); vi++) {
+        const v = primary.variants[vi];
+        const ql = variantQualityLabel(v, vi);
+        pushLine({
+          id: `cdn-${primary.cdn.id}-v${vi}`,
+          provider_id: `cdn-${primary.cdn.id}-v${vi}`,
+          label: `${primary.cdn.name} · ${ql}`,
+          url: v.url,
+          url_kind: "live_hls",
+          resolve_required: false,
+          preference_weight: weightAt(lines.length),
+          quality: ql,
+        });
+      }
+
+      // 备用 CDN：自适应线路（同样实测可达）。
+      for (const backup of backups) {
+        pushLine({
+          id: `cdn-${backup.cdn.id}`,
+          provider_id: `cdn-${backup.cdn.id}`,
+          label: `${backup.cdn.name} · 自适应`,
+          url: backup.masterUrl,
+          url_kind: "live_hls",
+          resolve_required: false,
+          preference_weight: weightAt(lines.length),
+          quality: "自适应",
+        });
+      }
+    }
+
+    // 伴音线路：VDN 给了就用，否则探测固定地址（只有部分频道存在）。
+    const audio = vdn.audio || (await probeAudioPlaylist(ch.slug));
+    if (audio) {
+      pushLine({
+        id: "audio",
+        provider_id: "audio",
+        label: "伴音 · 仅声音",
+        url: audio,
+        url_kind: "live_audio",
+        resolve_required: false,
+        preference_weight: 5,
+        quality: "伴音",
+      });
+    }
+  }
+  if (lines.length === 0) {
+    throw new Error("该频道暂无可用直播流，请稍后重试");
   }
 
-  // 备用 CDN：自适应线路（同样实测可达）。
-  for (const backup of backups) {
-    pushLine({
-      id: `cdn-${backup.cdn.id}`,
-      provider_id: `cdn-${backup.cdn.id}`,
-      label: `${backup.cdn.name} · 自适应`,
-      url: backup.masterUrl,
-      url_kind: "live_hls",
-      resolve_required: false,
-      preference_weight: weightAt(lines.length),
-      quality: "自适应",
-    });
-  }
-
-  // 伴音线路：VDN 给了就用，否则探测固定地址（只有部分频道存在）。
-  const audio = vdn.audio || (await probeAudioPlaylist(ch.slug));
-  if (audio) {
-    pushLine({
-      id: "audio",
-      provider_id: "audio",
-      label: "伴音 · 仅声音",
-      url: audio,
-      url_kind: "live_audio",
-      resolve_required: false,
-      preference_weight: 5,
-      quality: "伴音",
-    });
-  }
-
-  return { lines, primaryCdnId: primary.cdn.id };
+  return { lines, primaryCdnId };
 }
 
 function pickPreferredLine(lines: LineOption[], preferredProviderId: string, primaryCdnId: string): LineOption {
