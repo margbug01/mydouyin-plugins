@@ -1,0 +1,9 @@
+{
+  "labelEn": "CCTV Live",
+  "author": "MyDouyin Official",
+  "description": "21 路央视官方电视直播（CCTV-1 至 CCTV-17、中文国际欧美版与 CCTV-4K），含 EPG 节目单、正在播出提示、多云 CDN 多线路多码率切换与纯伴音线路",
+  "descriptionEn": "21 official CCTV live TV channels with EPG program guide, multi-CDN redundant lines, bitrate variants, and audio-only companion streams",
+  "tags": ["官方精选", "电视直播", "央视", "EPG 节目单", "高清直播"],
+  "tagsEn": ["Official", "Live TV", "CCTV", "EPG Guide", "HD Streams"],
+  "official": true
+}

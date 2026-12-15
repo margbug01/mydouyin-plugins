@@ -1,6 +1,43 @@
 {
   "plugins": [
     {
+      "id": "cctv",
+      "name": "MyCCTV",
+      "label": "央视直播",
+      "labelEn": "CCTV Live",
+      "version": "0.1.0",
+      "author": "MyDouyin Official",
+      "description": "21 路央视官方电视直播（CCTV-1 至 CCTV-17、中文国际欧美版与 CCTV-4K），含 EPG 节目单、正在播出提示、多云 CDN 多线路多码率切换与纯伴音线路",
+      "descriptionEn": "21 official CCTV live TV channels with EPG program guide, multi-CDN redundant lines, bitrate variants, and audio-only companion streams",
+      "group": "live_hub",
+      "accentColor": "#C8281E",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "suggest"
+      ],
+      "tags": [
+        "官方精选",
+        "电视直播",
+        "央视",
+        "EPG 节目单",
+        "高清直播"
+      ],
+      "tagsEn": [
+        "Official",
+        "Live TV",
+        "CCTV",
+        "EPG Guide",
+        "HD Streams"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/cctv/icon.png",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/cctv-0.1.0.mdp",
+      "sha256": "f1a51905bdff8b7cf5028d2b44dd625ff154f3fc5bbfa17fb6751994fde0773b",
+      "official": true
+    },
+    {
       "id": "dongpian",
       "name": "MyDongpian",
       "label": "懂片帝",
