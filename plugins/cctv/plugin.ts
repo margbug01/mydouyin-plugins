@@ -568,7 +568,8 @@ export async function detail(slugRaw: string): Promise<WorkDetail> {
   const ch = requireChannel(slugRaw);
   const [info, vdn] = await Promise.all([loadEpg(ch.slug), fetchVdn(ch).catch(() => null)]);
   const card = channelToCard(ch, info);
-  const blockedTip = vdn && !vdn.play ? vdn.tip || "暂不支持播放该时段内容" : "";
+  const blockedTip =
+    vdn && !vdn.play && vdn.masters.length === 0 ? vdn.tip || "暂不支持播放该时段内容" : "";
   const blocked = blockedTip !== "";
 
   const lines: string[] = [`${ch.name}（${ch.num}）· ${CATEGORY_LABELS[ch.cat]}`];
@@ -835,7 +836,9 @@ interface BuiltLines {
 
 async function buildChannelLines(ch: ChannelDef): Promise<BuiltLines> {
   const vdn = await fetchVdn(ch);
-  if (!vdn.play) {
+  // 官方网页播放器在部分节目时段返回 play=0（“由于播出安排变更…”），但 CDN
+  // 线路往往仍在正常播出。只要 VDN 给了地址就继续探测，不因这个提示放弃线路。
+  if (!vdn.play && vdn.masters.length === 0) {
     throw new Error(vdn.tip || "央视暂不支持播放该时段内容");
   }
   const probed = await Promise.all(vdn.masters.map((url, i) => probeMaster(cdnFor(url, i), url)));
