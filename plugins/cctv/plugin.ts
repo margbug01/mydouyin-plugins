@@ -974,18 +974,6 @@ async function buildChannelLines(ch: ChannelDef): Promise<BuiltLines> {
   const weightAt = (idx: number) => Math.max(10, 100 - idx * 8);
 
   const publicURLs = PUBLIC_SOURCES[ch.slug] || [];
-  publicURLs.forEach((url, i) => {
-    pushLine({
-      id: `public-${i + 1}`,
-      provider_id: `public-${i + 1}`,
-      label: `公共源 ${i + 1}`,
-      url,
-      url_kind: "live_hls",
-      resolve_required: false,
-      preference_weight: 1000 - i,
-      quality: "公共源",
-    });
-  });
 
   let primaryCdnId = "public";
   let vdn: VdnLive | null = null;
@@ -1076,6 +1064,21 @@ async function buildChannelLines(ch: ChannelDef): Promise<BuiltLines> {
       });
     }
   }
+  // Public CDN lines are only a fallback for older apps that cannot decrypt
+  // the current H5E streams. The app now decrypts the official cdrm lines, so
+  // keep official CDNs first and the clear public lines at lower weights.
+  publicURLs.forEach((url, i) => {
+    pushLine({
+      id: `public-${i + 1}`,
+      provider_id: `public-${i + 1}`,
+      label: `公共源 ${i + 1}`,
+      url,
+      url_kind: "live_hls",
+      resolve_required: false,
+      preference_weight: Math.max(6, 9 - i),
+      quality: "公共源",
+    });
+  });
   if (lines.length === 0) {
     throw new Error("该频道暂无可用直播流，请稍后重试");
   }
