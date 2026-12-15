@@ -16,13 +16,15 @@ import type {
 const USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const DEFAULT_BASE_URL = "https://api.cntv.cn";
+const VDN_LIVE_URL = "https://vdnx.live.cntv.cn/api/v3/vdn/live";
+// tv.cctv.com 的 liveplayer.js 用它给 VDN 请求签 auth-key。
+const VDN_SIGN_KEY = "a4220a71b31746908fa3e7fdd7a6852a";
 
 const EPG_TIMEOUT_MS = 6000;
+const VDN_TIMEOUT_MS = 5000;
 const MASTER_TIMEOUT_MS = 4000;
 const AUDIO_PROBE_TIMEOUT_MS = 3000;
 const EPG_CACHE_TTL_MS = 5 * 60 * 1000;
-const PROBE_CDN_COUNT = 3;
-const MAX_VIDEO_LINES = 8;
 
 type Category = "news" | "ent" | "sports" | "doc" | "kids" | "intl" | "uhd";
 
@@ -116,17 +118,23 @@ const SHELF_DEFS: Array<{ id: string; title: string; subtitle: string; slugs: st
 interface CdnDef {
   id: string;
   name: string;
-  host: string;
+  domain: string;
 }
 
+// VDN 给的播放地址按频道落在不同前缀（ldn/ldo/ld/l14…）的这几家 CDN 上，按域名认出是哪家。
 const CDN_DEFS: CdnDef[] = [
-  { id: "txy", name: "腾讯云", host: "ldncctvwbcdtxy.liveplay.myqcloud.com" },
-  { id: "ks", name: "金山云", host: "ldncctvwbcdks.v.kcdnvip.com" },
-  { id: "ali", name: "阿里云", host: "ldncctvwbcdali.v.myalicdn.com" },
-  { id: "wsc", name: "网宿", host: "ldncctvwbcdcnc.v.wscdns.com" },
-  { id: "byte", name: "火山引擎", host: "ldncctvwbcdbyte.volcfcdn.com" },
-  { id: "bd", name: "百度云", host: "ldncctvwbcdbd.a.bdydns.com" },
+  { id: "txy", name: "腾讯云", domain: ".liveplay.myqcloud.com" },
+  { id: "ks", name: "金山云", domain: ".kcdnvip.com" },
+  { id: "ali", name: "阿里云", domain: ".myalicdn.com" },
+  { id: "wsc", name: "网宿", domain: ".wscdns.com" },
+  { id: "byte", name: "火山引擎", domain: ".volcfcdn.com" },
+  { id: "bd", name: "百度云", domain: ".bdydns.com" },
 ];
+
+function cdnFor(url: string, index: number): CdnDef {
+  const hit = CDN_DEFS.find((c) => url.includes(c.domain + "/"));
+  return hit || { id: `src${index + 1}`, name: `线路 ${index + 1}`, domain: "" };
+}
 
 const POSTER_HOST = "piccpndali.v.myalicdn.com";
 const AUDIO_HOST = "piccpndali.v.myalicdn.com";
@@ -162,17 +170,13 @@ function apiBase(): string {
 }
 
 // 测试钩子：host.config().baseUrl 默认是 https://api.cntv.cn（生产）。测试把它指向
-// httptest fixture 后，EPG 仍走 <base>/epg/getEpgInfoByChannelNew，而 CDN 播放列表与
-// 伴音、海报 URL 全部改写为同一 fixture 源站下的确定性路径：
-//   视频 master:  <base>/cdn/<cdnId>/ldncctvwbcd/cdrmld<slug>_1/index.m3u8
+// httptest fixture 后，EPG 走 <base>/epg/getEpgInfoByChannelNew，VDN 走 <base>/vdn/live，
+// 伴音、海报 URL 改写为同一 fixture 源站下的确定性路径：
 //   伴音音频:     <base>/cdn/audio/<slug>_2.m3u8
 //   频道海报:     <base>/cdn/pic/<slug>_2.png
-// 生产模式下使用各家 CDN 真实域名。
-function masterURL(cdn: CdnDef, slug: string): string {
-  if (isTestFixture()) {
-    return `${apiBase()}/cdn/${cdn.id}/ldncctvwbcd/cdrmld${slug}_1/index.m3u8`;
-  }
-  return `https://${cdn.host}/ldncctvwbcd/cdrmld${slug}_1/index.m3u8?b=200-2100`;
+// 视频地址只来自 VDN 返回，不再自己拼。
+function vdnURL(): string {
+  return isTestFixture() ? `${apiBase()}/vdn/live` : VDN_LIVE_URL;
 }
 
 function audioURL(slug: string): string {
@@ -562,10 +566,15 @@ export async function suggest(prefix: string): Promise<Suggestion[]> {
 
 export async function detail(slugRaw: string): Promise<WorkDetail> {
   const ch = requireChannel(slugRaw);
-  const info = await loadEpg(ch.slug);
+  const [info, vdn] = await Promise.all([loadEpg(ch.slug), fetchVdn(ch).catch(() => null)]);
   const card = channelToCard(ch, info);
+  const blockedTip = vdn && !vdn.play ? vdn.tip || "暂不支持播放该时段内容" : "";
+  const blocked = blockedTip !== "";
 
   const lines: string[] = [`${ch.name}（${ch.num}）· ${CATEGORY_LABELS[ch.cat]}`];
+  if (blocked) {
+    lines.push(`央视网暂停播出：${blockedTip}`);
+  }
   const live = liveProgramTitle(info);
   if (live) {
     lines.push(`当前节目：${live}`);
@@ -592,7 +601,7 @@ export async function detail(slugRaw: string): Promise<WorkDetail> {
     description: lines.join("\n"),
     current_episode_count: 1,
     total_episode_count: 1,
-    episode_progress_text: "正在直播",
+    episode_progress_text: blocked ? "暂停播出" : "正在直播",
   };
 }
 
@@ -696,8 +705,7 @@ function isValidPlaylistBody(body: string): boolean {
   return !!body && body.includes("#EXTM3U");
 }
 
-async function probeMaster(cdn: CdnDef, slug: string): Promise<MasterProbeResult> {
-  const url = masterURL(cdn, slug);
+async function fetchPlaylist(url: string): Promise<string> {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const resp = await fetchWithTimeout(
@@ -713,14 +721,77 @@ async function probeMaster(cdn: CdnDef, slug: string): Promise<MasterProbeResult
       );
       if (!resp.ok) continue;
       const body = await resp.text();
-      if (!isValidPlaylistBody(body)) continue;
-      const variants = parseMasterPlaylist(body, url);
-      return { cdn, masterUrl: url, variants, ok: true };
+      if (isValidPlaylistBody(body)) return body;
     } catch {
-      // 重试一次后放弃该 CDN。
+      // 重试一次后放弃。
     }
   }
-  return { cdn, masterUrl: url, variants: [], ok: false };
+  return "";
+}
+
+// 主列表能拿到不算数：CDN 常给出子列表 404 的主列表，子列表也拿得到才算可用。
+async function probeMaster(cdn: CdnDef, url: string): Promise<MasterProbeResult> {
+  const failed = { cdn, masterUrl: url, variants: [], ok: false };
+  const body = await fetchPlaylist(url);
+  if (!body) return failed;
+  const variants = parseMasterPlaylist(body, url);
+  if (variants.length > 0 && !(await fetchPlaylist(variants[0].url))) return failed;
+  return { cdn, masterUrl: url, variants, ok: true };
+}
+
+interface VdnLive {
+  play: boolean;
+  tip: string;
+  masters: string[];
+  audio: string;
+}
+
+interface VdnApiResponse {
+  ack?: string;
+  play?: string;
+  tip_msg?: string;
+  manifest?: Record<string, string>;
+  backup?: Record<string, string>;
+}
+
+const VDN_VIDEO_KEYS = /^hls_(cdrm|nd|nd_4k)$/;
+
+// 和 tv.cctv.com 一样向 VDN 要播放地址：auth-key = ts-rand-md5(频道+ts+rand+key)。
+async function fetchVdn(ch: ChannelDef): Promise<VdnLive> {
+  const ts = String(Date.now());
+  let rnd = Math.floor(Math.random() * 1000);
+  if (rnd < 100) rnd += 100;
+  const sign = host.md5Hex(ch.slug + ts + rnd + VDN_SIGN_KEY).toLowerCase();
+  const qs = `channel=${encodeURIComponent(ch.slug)}&vn=1&pdrm=1&uid=`;
+  const resp = await fetchWithTimeout(
+    `${vdnURL()}?${qs}`,
+    {
+      method: "GET",
+      headers: {
+        "User-Agent": USER_AGENT,
+        Referer: "https://tv.cctv.com/",
+        "auth-key": `${ts}-${rnd}-${sign}`,
+      },
+    },
+    VDN_TIMEOUT_MS
+  );
+  if (!resp.ok) throw new Error(`央视直播接口返回 HTTP ${resp.status}，请稍后重试`);
+  const data = (await resp.json()) as VdnApiResponse;
+  if (data.ack !== "yes") {
+    throw new Error(data.tip_msg || "央视直播接口拒绝了请求，请稍后重试");
+  }
+  const masters: string[] = [];
+  for (const group of [data.manifest, data.backup]) {
+    for (const [key, url] of Object.entries(group || {})) {
+      if (VDN_VIDEO_KEYS.test(key) && url && !masters.includes(url)) masters.push(url);
+    }
+  }
+  return {
+    play: data.play !== "0",
+    tip: data.tip_msg || "",
+    masters,
+    audio: (data.manifest && data.manifest.hls_audio) || "",
+  };
 }
 
 function variantQualityLabel(v: PlaylistVariant, index: number): string {
@@ -763,8 +834,11 @@ interface BuiltLines {
 }
 
 async function buildChannelLines(ch: ChannelDef): Promise<BuiltLines> {
-  const probeCdns = CDN_DEFS.slice(0, PROBE_CDN_COUNT);
-  const probed = await Promise.all(probeCdns.map((cdn) => probeMaster(cdn, ch.slug)));
+  const vdn = await fetchVdn(ch);
+  if (!vdn.play) {
+    throw new Error(vdn.tip || "央视暂不支持播放该时段内容");
+  }
+  const probed = await Promise.all(vdn.masters.map((url, i) => probeMaster(cdnFor(url, i), url)));
   const usable = probed.filter((p) => p.ok);
   if (usable.length === 0) {
     throw new Error("该频道暂无可用直播流，请稍后重试");
@@ -776,7 +850,7 @@ async function buildChannelLines(ch: ChannelDef): Promise<BuiltLines> {
   const seenUrl = new Set<string>();
   const pushLine = (line: LineOption) => {
     const key = line.url.toLowerCase();
-    if (!line.url || seenUrl.has(key)) return;
+    if (!line.url || seenUrl.has(key) || lines.some((l) => l.id === line.id)) return;
     seenUrl.add(key);
     lines.push(line);
   };
@@ -808,9 +882,8 @@ async function buildChannelLines(ch: ChannelDef): Promise<BuiltLines> {
     });
   }
 
-  // 备用 CDN：自适应线路（实测可达，排在未探测线路之前）。
+  // 备用 CDN：自适应线路（同样实测可达）。
   for (const backup of backups) {
-    if (lines.length >= MAX_VIDEO_LINES) break;
     pushLine({
       id: `cdn-${backup.cdn.id}`,
       provider_id: `cdn-${backup.cdn.id}`,
@@ -823,24 +896,8 @@ async function buildChannelLines(ch: ChannelDef): Promise<BuiltLines> {
     });
   }
 
-  // 未探测的 CDN 作为兜底线路（主机端打开失败时会逐条尝试）。
-  for (const cdn of CDN_DEFS.slice(PROBE_CDN_COUNT)) {
-    if (lines.length >= MAX_VIDEO_LINES) break;
-    if (probeCdns.some((p) => p.id === cdn.id)) continue;
-    pushLine({
-      id: `cdn-${cdn.id}`,
-      provider_id: `cdn-${cdn.id}`,
-      label: `${cdn.name} · 自适应`,
-      url: masterURL(cdn, ch.slug),
-      url_kind: "live_hls",
-      resolve_required: false,
-      preference_weight: weightAt(lines.length),
-      quality: "自适应",
-    });
-  }
-
-  // 伴音线路：只有部分频道存在，先探测再加。
-  const audio = await probeAudioPlaylist(ch.slug);
+  // 伴音线路：VDN 给了就用，否则探测固定地址（只有部分频道存在）。
+  const audio = vdn.audio || (await probeAudioPlaylist(ch.slug));
   if (audio) {
     pushLine({
       id: "audio",
