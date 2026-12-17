@@ -121,7 +121,7 @@
       "name": "MyWXRead",
       "label": "微信读书",
       "labelEn": "WeRead",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "author": "MyDouyin Official",
       "description": "微信读书：微信扫码登录，书架与阅读进度和网页/App 同步，榜单分类与搜索，EPUB/TXT 正文与插图，付费章试读，书评",
       "descriptionEn": "WeChat Read: WeChat QR sign-in, shelf and reading progress synced with the web and app, rankings, categories and search, EPUB/TXT chapters with pictures, paid-chapter previews, book reviews",
@@ -154,8 +154,8 @@
         "Reviews"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/weread/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/weread-0.2.0.mdp",
-      "sha256": "2c2a10b9257f9ac9c0792ec425b1f7dee2dcbc8e6817e8395f6553edd6f8e45a",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/weread-0.2.1.mdp",
+      "sha256": "54fcd99b353dbbdcab6ad1801ce9592b51d93dbc713f041dba4cc7f0038f9e47",
       "official": true
     },
     {
