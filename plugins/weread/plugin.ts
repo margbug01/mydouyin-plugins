@@ -11,7 +11,7 @@ import {
   fetchPromo, fetchRanks, getLoginUid, getLoginInfo, LOGIN_CONFIRM_URL, fetchProgress,
   fetchCategoryBooks, fetchReviews,
 } from "./api";
-import type { ListBook, Review, ShelfBook } from "./api";
+import type { ListBook, Category, Review, ShelfBook } from "./api";
 
 declare const host: {
   config(): { baseUrl: string; proxyUrl: string; direct: boolean };
@@ -73,9 +73,7 @@ function cardOf(b: { bookId: string; title: string; author: string; cover: strin
 // ---------- 首页：照网页版 weread.qq.com 的版式 ----------
 //
 // 最近热搜（chips）→ 我的书架（tiles，登录后；继续阅读是桌面按本机阅读记录画的）→ 猜你喜欢（batch，一行加换一批）
-// → 四个榜单（ranking，各 6 本）。任一来源失败只少一块，全部失败才报错。
-// 市场版不出「分类」：MyDouyin v0.3.21 的 TV/手机端会把分类卡片当成书，点开出错；
-// 带分类的版本随 App 内置发布。
+// → 四个榜单（ranking，各 6 本）→ 分类（tiles）。任一来源失败只少一块，全部失败才报错。
 // 「查看全部」是 section.more，分类卡片是 content_kind "list"，都由 browseCatalog 的 filters.list 打开。
 
 const RANK_ORDER: { id: string; title: string; subtitle: string }[] = [
@@ -91,6 +89,13 @@ const LIST_PAGE = 20;
 
 function listCard(b: ListBook): CatalogCard {
   return cardOf(b, b.note);
+}
+
+function categoryCard(c: Category): CatalogCard {
+  return {
+    id: "cat:" + c.id, title: c.title, content_kind: "list", poster_url: c.cover,
+    remarks: c.count ? c.count + " 本书籍" : "",
+  };
 }
 
 // homeFeed 的入参是翻页 cursor；首页是单页，直接忽略。
@@ -124,6 +129,10 @@ export async function homeFeed(_cursor: string): Promise<any> {
         cards: list.books.slice(0, RANK_ROWS).map(listCard),
       });
     }
+  }
+  const cats = ranks.status === "fulfilled" ? ranks.value.categories : [];
+  if (cats.length) {
+    sections.push({ id: "categories", type: "tiles", title: "分类", cards: cats.map(categoryCard) });
   }
   return { sections, has_more: false };
 }
