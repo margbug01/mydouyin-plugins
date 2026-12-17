@@ -117,6 +117,48 @@
       "official": true
     },
     {
+      "id": "weread",
+      "name": "MyWXRead",
+      "label": "微信读书",
+      "labelEn": "WeRead",
+      "version": "0.2.0",
+      "author": "MyDouyin Official",
+      "description": "微信读书：微信扫码登录，书架与阅读进度和网页/App 同步，榜单分类与搜索，EPUB/TXT 正文与插图，付费章试读，书评",
+      "descriptionEn": "WeChat Read: WeChat QR sign-in, shelf and reading progress synced with the web and app, rankings, categories and search, EPUB/TXT chapters with pictures, paid-chapter previews, book reviews",
+      "group": "read_listen",
+      "accentColor": "#1B6FF2",
+      "capabilities": [
+        "home",
+        "detail",
+        "search",
+        "suggest",
+        "reader",
+        "comments",
+        "cookie_auth",
+        "qr_login"
+      ],
+      "tags": [
+        "官方精选",
+        "微信读书",
+        "电子书",
+        "进度同步",
+        "扫码登录",
+        "书评"
+      ],
+      "tagsEn": [
+        "Official",
+        "WeRead",
+        "Ebooks",
+        "Progress Sync",
+        "QR Login",
+        "Reviews"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/weread/icon.png",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/weread-0.2.0.mdp",
+      "sha256": "2c2a10b9257f9ac9c0792ec425b1f7dee2dcbc8e6817e8395f6553edd6f8e45a",
+      "official": true
+    },
+    {
       "id": "xhs",
       "name": "MyXHS",
       "label": "小红书",

@@ -1,0 +1,9 @@
+{
+  "labelEn": "WeRead",
+  "author": "MyDouyin Official",
+  "description": "微信读书：微信扫码登录，书架与阅读进度和网页/App 同步，榜单分类与搜索，EPUB/TXT 正文与插图，付费章试读，书评",
+  "descriptionEn": "WeChat Read: WeChat QR sign-in, shelf and reading progress synced with the web and app, rankings, categories and search, EPUB/TXT chapters with pictures, paid-chapter previews, book reviews",
+  "tags": ["官方精选", "微信读书", "电子书", "进度同步", "扫码登录", "书评"],
+  "tagsEn": ["Official", "WeRead", "Ebooks", "Progress Sync", "QR Login", "Reviews"],
+  "official": true
+}
