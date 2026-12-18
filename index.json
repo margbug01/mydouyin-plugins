@@ -121,7 +121,7 @@
       "name": "MyWXRead",
       "label": "微信读书",
       "labelEn": "WeRead",
-      "version": "0.2.3",
+      "version": "0.2.5",
       "author": "MyDouyin Official",
       "description": "微信读书：微信扫码登录，书架与阅读进度和网页/App 同步，榜单分类与搜索，EPUB/TXT 正文与插图，付费章试读，书评",
       "descriptionEn": "WeChat Read: WeChat QR sign-in, shelf and reading progress synced with the web and app, rankings, categories and search, EPUB/TXT chapters with pictures, paid-chapter previews, book reviews",
@@ -154,8 +154,8 @@
         "Reviews"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/weread/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/weread-0.2.3.mdp",
-      "sha256": "727886a37558b73cb57d33f39a22610cd7bcde8320e8d7906c90827349b269b6",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/weread-0.2.5.mdp",
+      "sha256": "80b677c21a8cf6764f8aad7559533eeb45dbed61c0ebc5d46a34b21fb77ba738",
       "official": true
     },
     {
@@ -163,7 +163,7 @@
       "name": "MyXHS",
       "label": "小红书",
       "labelEn": "Xiaohongshu",
-      "version": "0.2.2",
+      "version": "0.2.5",
       "author": "MyDouyin Official",
       "description": "小红书图文与视频笔记：推荐/频道信息流、综合与视频搜索、图文图集浏览、视频多码率播放、评论区与楼中楼，支持扫码登录与 Cookie 导入",
       "descriptionEn": "Xiaohongshu (RED) image-and-video notes: recommended feed and category channels, search with sort and type filters, gallery reader, multi-bitrate playback, comments with nested replies, QR login and cookie import",
@@ -198,8 +198,8 @@
         "Comments"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/xhs/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/xhs-0.2.2.mdp",
-      "sha256": "9e5ccab8fea7fa6b532ab41a393a2f47ae2251fb358b70ed0123918813f07cc5",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/xhs-0.2.5.mdp",
+      "sha256": "fc5ad5270bcf4225547aa2db26263216347c74a25f058cc91b5e46c590bcc610",
       "official": true
     }
   ]

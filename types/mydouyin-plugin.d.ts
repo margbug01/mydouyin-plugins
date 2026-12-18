@@ -8,6 +8,8 @@ declare global {
 		md5Hex(message: string): string;
 		randomHex(numBytes?: number): string;
 		nowMillis(): number;
+		/** Waits up to 5 s; MyDouyin after 0.3.23 only, so check it is there. */
+		sleepMillis?(ms: number): void;
 		kvGet(key: string): string | undefined;
 		kvSet(key: string, value: string | null | undefined): void;
 		getCookieHeader(rawUrl: string): string;
