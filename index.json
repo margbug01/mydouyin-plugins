@@ -163,7 +163,7 @@
       "name": "MyXHS",
       "label": "小红书",
       "labelEn": "Xiaohongshu",
-      "version": "0.2.7",
+      "version": "0.2.8",
       "author": "MyDouyin Official",
       "description": "小红书图文与视频笔记：推荐/频道信息流、综合与视频搜索、图文图集浏览、视频多码率播放、评论区与楼中楼，支持扫码登录与 Cookie 导入",
       "descriptionEn": "Xiaohongshu (RED) image-and-video notes: recommended feed and category channels, search with sort and type filters, gallery reader, multi-bitrate playback, comments with nested replies, QR login and cookie import",
@@ -198,8 +198,8 @@
         "Comments"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/xhs/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/xhs-0.2.7.mdp",
-      "sha256": "0534b863dcf37bd575daa44b080e089e7482f14d33f89e3e8ba0ef85d13a16e0",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/xhs-0.2.8.mdp",
+      "sha256": "9e64f32d825d0a4aa1b28acd6cc3dbbc926dbf7048f0a7936db12096a9194e06",
       "official": true
     }
   ]
