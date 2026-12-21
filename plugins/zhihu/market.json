@@ -1,0 +1,9 @@
+{
+  "labelEn": "Zhihu",
+  "author": "MyDouyin Official",
+  "description": "知乎问答、热榜、专栏长文、想法图集与知乎视频：免登录看全站热榜，支持多回答目录阅读、高清插图、视频播放、评论互动与扫码/Cookie 登录",
+  "descriptionEn": "Zhihu Q&A, Hot List, Zhuanlan articles, Pin photo galleries, and ZVideos: guest hot list, multi-answer chapter reader with HD images, MP4 playback, comments, interactions, and QR/Cookie sign-in",
+  "tags": ["官方精选", "知乎", "热榜", "问答专栏", "知乎视频", "扫码登录"],
+  "tagsEn": ["Official", "Zhihu", "Hot List", "Q&A & Columns", "ZVideo", "QR Login"],
+  "official": true
+}

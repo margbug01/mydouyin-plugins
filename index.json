@@ -286,6 +286,51 @@
       "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/xhs-0.2.8.mdp",
       "sha256": "9e64f32d825d0a4aa1b28acd6cc3dbbc926dbf7048f0a7936db12096a9194e06",
       "official": true
+    },
+    {
+      "id": "zhihu",
+      "name": "MyZhihu",
+      "label": "知乎",
+      "labelEn": "Zhihu",
+      "version": "0.1.0",
+      "author": "MyDouyin Official",
+      "description": "知乎问答、热榜、专栏长文、想法图集与知乎视频：免登录看全站热榜，支持多回答目录阅读、高清插图、视频播放、评论互动与扫码/Cookie 登录",
+      "descriptionEn": "Zhihu Q&A, Hot List, Zhuanlan articles, Pin photo galleries, and ZVideos: guest hot list, multi-answer chapter reader with HD images, MP4 playback, comments, interactions, and QR/Cookie sign-in",
+      "group": "read_listen",
+      "accentColor": "#1772F6",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "suggest",
+        "reader",
+        "comments",
+        "comment_post",
+        "interact",
+        "cookie_auth",
+        "qr_login"
+      ],
+      "tags": [
+        "官方精选",
+        "知乎",
+        "热榜",
+        "问答专栏",
+        "知乎视频",
+        "扫码登录"
+      ],
+      "tagsEn": [
+        "Official",
+        "Zhihu",
+        "Hot List",
+        "Q&A & Columns",
+        "ZVideo",
+        "QR Login"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/zhihu/icon.png",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/zhihu-0.1.0.mdp",
+      "sha256": "16ed1e7789e37baf1c7b317c0951c2cdc481eddac4f67543b16b54ac3a34d473",
+      "official": true
     }
   ]
 }

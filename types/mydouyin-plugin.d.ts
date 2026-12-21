@@ -56,6 +56,11 @@ export interface CatalogCard {
 	heat_value?: number;
 	score?: string;
 	playable?: boolean;
+	poster_aspect?: number;
+	avatar_url?: string;
+	author_id?: string;
+	author_token?: string;
+	read_at?: number;
 }
 
 export interface FeedSection {
@@ -63,6 +68,7 @@ export interface FeedSection {
 	type?: string;
 	title: string;
 	subtitle?: string;
+	more?: string;
 	cards: CatalogCard[];
 }
 
@@ -131,13 +137,38 @@ export interface SeasonVariant {
 	remarks?: string;
 }
 
+export interface GalleryImage {
+	url: string;
+	width?: number;
+	height?: number;
+}
+
+export interface NoteSocial {
+	author_id?: string;
+	author_name?: string;
+	author_avatar?: string;
+	author_token?: string;
+	time_text?: string;
+	location?: string;
+	tags?: string[];
+	likes?: number;
+	collects?: number;
+	comments?: number;
+	shares?: number;
+	liked?: boolean;
+	collected?: boolean;
+	following?: boolean;
+}
+
 export interface WorkDetail {
 	card: CatalogCard;
+	images?: GalleryImage[];
 	description?: string;
 	current_episode_count?: number;
 	total_episode_count?: number;
 	episode_progress_text?: string;
 	variants?: SeasonVariant[];
+	social?: NoteSocial;
 }
 
 export interface EpisodeItem {
@@ -164,6 +195,7 @@ export interface LineOption {
 	label: string;
 	url: string;
 	url_kind: string;
+	backup_urls?: string[];
 	resolve_required?: boolean;
 	preference_weight?: number;
 	quality?: string;
@@ -217,6 +249,89 @@ export interface AuthInfo {
 	quota_max?: number;
 }
 
+export interface QRStartResult {
+	session_id: string;
+	qr_url: string;
+	expires_in_sec?: number;
+	poll_interval_sec?: number;
+	hint?: string;
+}
+
+export interface QRPollResult {
+	status: "waiting" | "scanned" | "confirmed" | "expired" | "failed" | string;
+	message?: string;
+	account?: string;
+}
+
+export interface ChapterImage {
+	index: number;
+	url: string;
+	ratio?: number;
+	inline?: boolean;
+}
+
+export interface ReaderChapter {
+	book_id: string;
+	item_id: string;
+	title: string;
+	paragraphs: string[];
+	images?: ChapterImage[];
+	prev_id?: string;
+	next_id?: string;
+	index?: number;
+	total?: number;
+	paragraph?: number;
+	progress_at?: number;
+	notice?: string;
+}
+
+export interface CommentReplyItem extends CommentItem {
+	reply_to?: string;
+}
+
+export interface CommentItem {
+	id: string;
+	author: string;
+	avatar?: string;
+	text: string;
+	time_text?: string;
+	location?: string;
+	like_count?: number;
+	liked?: boolean;
+	reply_count?: number;
+	pinned?: boolean;
+	is_author?: boolean;
+	images?: string[];
+	author_id?: string;
+	author_token?: string;
+	replies?: CommentReplyItem[];
+	reply_cursor?: string;
+	reply_has_more?: boolean;
+}
+
+export interface CommentPage {
+	comments: CommentItem[];
+	cursor?: string;
+	has_more?: boolean;
+	root_id?: string;
+	replies?: CommentReplyItem[];
+	reply_cursor?: string;
+	reply_has_more?: boolean;
+}
+
+export interface UserProfile {
+	id: string;
+	name: string;
+	avatar?: string;
+	red_id?: string;
+	location?: string;
+	desc?: string;
+	follows?: number;
+	fans?: number;
+	liked?: number;
+	following?: boolean;
+}
+
 export interface PluginHooks {
 	channels?(): Promise<ChannelSpec[]> | ChannelSpec[];
 	homeFeed?(cursor: string): Promise<HomeFeed>;
@@ -227,12 +342,21 @@ export interface PluginHooks {
 	detail?(variantId: string): Promise<WorkDetail>;
 	episodes?(variantId: string, offset: number, limit: number): Promise<EpisodePage>;
 	allEpisodes?(variantId: string): Promise<EpisodeItem[]>;
+	readChapter?(bookId: string, itemId: string): Promise<ReaderChapter>;
+	saveChapterProgress?(bookId: string, itemId: string, paragraph: number, offset: number): Promise<void>;
 	resolveEpisode?(episodeToken: string): Promise<EpisodeResolve>;
 	resolveLine?(ticket: string): Promise<LineOption>;
 	resolvePlayable?(episodeToken: string, preferredProviderId: string): Promise<ResolvedStream>;
 	danmaku?(episodeId: string, emitBatch?: (batch: DanmakuItem[]) => boolean | void): Promise<DanmakuItem[]>;
+	emojis?(): Promise<Record<string, string>> | Record<string, string>;
+	comments?(workId: string, cursor: string, rootCommentId: string, replyCursor: string): Promise<CommentPage>;
+	postComment?(workId: string, text: string, targetCommentId: string): Promise<CommentItem>;
+	interact?(workId: string, action: string, on: boolean): Promise<void>;
+	userProfile?(userId: string): Promise<UserProfile>;
 	aiSearch?(prompt: string, emitDelta?: (chunk: string) => void): Promise<AISearchResult>;
 	authStatus?(): Promise<AuthInfo>;
 	importCookie?(raw: string): Promise<void> | void;
 	logout?(): Promise<void> | void;
+	qrStart?(): Promise<QRStartResult>;
+	qrPoll?(sessionId: string): Promise<QRPollResult>;
 }
