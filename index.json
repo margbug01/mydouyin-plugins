@@ -84,7 +84,7 @@
       "name": "MyIns",
       "label": "Instagram",
       "labelEn": "Instagram",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "author": "MyDouyin Official",
       "description": "Instagram 图文、多图轮播与 Reels 短视频：推荐与分类瀑布流、博主主页、关键词与话题搜索、无损原图浏览、多码率视频播放、评论互动与网页/Cookie 登录",
       "descriptionEn": "Instagram photos, carousels, and Reels: masonry waterfall feeds, discovery channels, creator profiles, search, full-resolution gallery viewer, multi-bitrate video playback, comments, interactions, and Web/Cookie sign-in",
@@ -118,8 +118,8 @@
         "Waterfall"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/ins/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/ins-0.1.6.mdp",
-      "sha256": "99d88c04689a18970a0cef29d7bd7c12ee2b5e9637c144b4840c537579596a5a",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/ins-0.1.7.mdp",
+      "sha256": "773d21f9b312ef029afddf7220d2c278013c11d6c7e863b91a6690b0940ec6e6",
       "official": true
     },
     {
