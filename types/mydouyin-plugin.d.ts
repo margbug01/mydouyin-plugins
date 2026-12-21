@@ -12,6 +12,8 @@ declare global {
 		sleepMillis?(ms: number): void;
 		kvGet(key: string): string | undefined;
 		kvSet(key: string, value: string | null | undefined): void;
+		cacheGet?(key: string, reserve?: boolean): string;
+		cacheSet?(key: string, value: string): void;
 		getCookieHeader(rawUrl: string): string;
 		importCookie(rawCookie: string, targetUrl?: string): void;
 		clearCookies(): void;

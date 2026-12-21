@@ -80,6 +80,49 @@
       "official": true
     },
     {
+      "id": "ins",
+      "name": "MyIns",
+      "label": "Instagram",
+      "labelEn": "Instagram",
+      "version": "0.1.4",
+      "author": "MyDouyin Official",
+      "description": "Instagram 图文、多图轮播与 Reels 短视频：推荐与分类瀑布流、博主主页、关键词与话题搜索、无损原图浏览、多码率视频播放、评论互动与网页/Cookie 登录",
+      "descriptionEn": "Instagram photos, carousels, and Reels: masonry waterfall feeds, discovery channels, creator profiles, search, full-resolution gallery viewer, multi-bitrate video playback, comments, interactions, and Web/Cookie sign-in",
+      "group": "video_community",
+      "accentColor": "#E1306C",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "suggest",
+        "cookie_auth",
+        "comments",
+        "comment_post",
+        "interact"
+      ],
+      "tags": [
+        "官方精选",
+        "Instagram",
+        "图文轮播",
+        "Reels",
+        "博主主页",
+        "瀑布流"
+      ],
+      "tagsEn": [
+        "Official",
+        "Instagram",
+        "Carousels",
+        "Reels",
+        "Profiles",
+        "Waterfall"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/ins/icon.png",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/ins-0.1.4.mdp",
+      "sha256": "2732fe03bb1c657f6ae2bdd32278f69ce1a4b3556f43fc3611e5db19b987a832",
+      "official": true
+    },
+    {
       "id": "radio",
       "name": "MyRadio",
       "label": "网络电台",
