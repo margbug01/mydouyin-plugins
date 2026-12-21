@@ -160,6 +160,48 @@
       "official": true
     },
     {
+      "id": "twitter",
+      "name": "MyTwitter",
+      "label": "推特",
+      "labelEn": "X (Twitter)",
+      "version": "0.1.0",
+      "author": "MyDouyin Official",
+      "description": "X (Twitter) 推文与视频时间线：免登录浏览热门趋势与话题，支持内置网页登录与 Cookie 导入，含为你推荐/正在关注/书签/个人资料、蓝V认证、Grok 自动翻译、转推与引用、文章卡片及评论互动",
+      "descriptionEn": "X (Twitter) posts and video timeline: guest trending and topics, built-in WebView and Cookie sign-in, For You, Following, Bookmarks, Profile, verified badges, Grok auto-translation, retweets, articles, and replies",
+      "group": "video_community",
+      "accentColor": "#1D9BF0",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "cookie_auth",
+        "comments",
+        "comment_post",
+        "interact"
+      ],
+      "tags": [
+        "官方精选",
+        "推特",
+        "X",
+        "时间线",
+        "视频推文",
+        "自动翻译"
+      ],
+      "tagsEn": [
+        "Official",
+        "Twitter",
+        "X",
+        "Timeline",
+        "Video Posts",
+        "Auto-Translate"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/twitter/icon.png",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/twitter-0.1.0.mdp",
+      "sha256": "24eb5bea2eaf3a3edd194cdd2b69cd40f716637c22d1cb4c5b9ed524208065b6",
+      "official": true
+    },
+    {
       "id": "weread",
       "name": "MyWXRead",
       "label": "微信读书",

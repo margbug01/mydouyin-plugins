@@ -24,6 +24,7 @@ mydouyin plugin install https://github.com/margbug01/mydouyin-plugins/tree/main/
 - `dongpian` (**MyDongpian / 懂片帝**): Movies, series, anime, variety, vertical short dramas, release schedule, AI plot finder, and multi-line danmaku.
 - `ins` (**MyIns / Instagram**): Instagram photos, carousels, and Reels with masonry waterfall feeds, discovery channels, creator profiles, search, full-resolution gallery viewer, multi-bitrate video playback, comments, interactions, and Web/Cookie sign-in.
 - `radio` (**MyRadio / 网络电台**): Global live internet radio directory powered by [Radio Browser](https://www.radio-browser.info/), with Chinese, music, news, and country channels plus live audio streaming.
+- `twitter` (**MyTwitter / 推特**): X (Twitter) posts and video timeline with guest trending and topics, built-in WebView and Cookie sign-in, For You, Following, Bookmarks, Profile, verified badges, Grok auto-translation, retweets, articles, and replies.
 
 ## Repository layout
 

@@ -1,0 +1,9 @@
+{
+  "labelEn": "X (Twitter)",
+  "author": "MyDouyin Official",
+  "description": "X (Twitter) 推文与视频时间线：免登录浏览热门趋势与话题，支持内置网页登录与 Cookie 导入，含为你推荐/正在关注/书签/个人资料、蓝V认证、Grok 自动翻译、转推与引用、文章卡片及评论互动",
+  "descriptionEn": "X (Twitter) posts and video timeline: guest trending and topics, built-in WebView and Cookie sign-in, For You, Following, Bookmarks, Profile, verified badges, Grok auto-translation, retweets, articles, and replies",
+  "tags": ["官方精选", "推特", "X", "时间线", "视频推文", "自动翻译"],
+  "tagsEn": ["Official", "Twitter", "X", "Timeline", "Video Posts", "Auto-Translate"],
+  "official": true
+}

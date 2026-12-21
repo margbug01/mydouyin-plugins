@@ -212,6 +212,7 @@ export interface AuthInfo {
 	is_guest?: boolean;
 	user_id?: string;
 	nickname?: string;
+	avatar?: string;
 	quota_used?: number;
 	quota_max?: number;
 }
