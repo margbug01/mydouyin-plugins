@@ -9,8 +9,10 @@ import io
 import json
 import os
 from pathlib import Path
+import struct
 import sys
 import zipfile
+import zlib
 
 DEFAULT_BASE_URL = "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main"
 R2_BASE_URL = "https://dl.imclawd.tech/mydouyin/plugins"
@@ -28,6 +30,85 @@ def read_json(path: Path) -> dict:
 		return json.loads(path.read_text(encoding="utf-8"))
 	except Exception as exc:
 		fail(f"invalid JSON in {path}: {exc}")
+
+
+def verify_icon_assets(pdir: Path, manifest: dict) -> None:
+	svg_rel = str(manifest.get("icon", "")).strip()
+	if svg_rel:
+		svg_path = pdir / svg_rel
+		if not svg_path.is_file():
+			fail(f"{pdir}: missing icon file {svg_rel}")
+		svg_text = svg_path.read_text(encoding="utf-8")
+		if "<text" in svg_text.lower():
+			fail(f"{svg_path}: icon SVG must use vector paths, not <text>")
+
+	png_rel = str(manifest.get("iconPng", "")).strip()
+	if not png_rel:
+		return
+	png_path = pdir / png_rel
+	if not png_path.is_file():
+		fail(f"{pdir}: missing iconPng file {png_rel}")
+	raw = png_path.read_bytes()
+	if len(raw) < 33 or raw[:8] != b"\x89PNG\r\n\x1a\n":
+		fail(f"{png_path}: not a valid PNG")
+	pos = 8
+	width = height = bit_depth = color_type = 0
+	idat_parts: list[bytes] = []
+	while pos + 12 <= len(raw):
+		length, ctype = struct.unpack(">I4s", raw[pos:pos + 8])
+		cdata = raw[pos + 8:pos + 8 + length]
+		pos += 12 + length
+		if ctype == b"IHDR" and len(cdata) >= 13:
+			width, height, bit_depth, color_type = struct.unpack(">IIBB", cdata[:10])
+		elif ctype == b"IDAT":
+			idat_parts.append(cdata)
+		elif ctype == b"IEND":
+			break
+	if width != 128 or height != 128:
+		fail(f"{png_path}: iconPng size is {width}x{height}, want 128x128")
+	if bit_depth != 8 or color_type != 6:
+		fail(f"{png_path}: iconPng must be 8-bit RGBA (got bit_depth={bit_depth}, color_type={color_type}); never export with qlmanage/sips")
+	scanlines = zlib.decompress(b"".join(idat_parts))
+	stride = 1 + width * 4
+	if len(scanlines) < stride * height:
+		fail(f"{png_path}: truncated PNG pixel data")
+
+	def decode_row(row_idx: int, prev: bytes) -> bytes:
+		off = row_idx * stride
+		ftype = scanlines[off]
+		src = scanlines[off + 1:off + stride]
+		out = bytearray(width * 4)
+		for i, b in enumerate(src):
+			a = out[i - 4] if i >= 4 else 0
+			u = prev[i] if prev else 0
+			c = prev[i - 4] if (prev and i >= 4) else 0
+			if ftype == 0:
+				out[i] = b
+			elif ftype == 1:
+				out[i] = (b + a) & 0xFF
+			elif ftype == 2:
+				out[i] = (b + u) & 0xFF
+			elif ftype == 3:
+				out[i] = (b + ((a + u) >> 1)) & 0xFF
+			elif ftype == 4:
+				p = a + u - c
+				pa, pb, pc = abs(p - a), abs(p - u), abs(p - c)
+				pr = a if (pa <= pb and pa <= pc) else (u if pb <= pc else c)
+				out[i] = (b + pr) & 0xFF
+			else:
+				fail(f"{png_path}: unsupported PNG filter {ftype}")
+		return bytes(out)
+
+	prev = b""
+	rows: dict[int, bytes] = {}
+	for y in range(height):
+		prev = decode_row(y, prev)
+		if y in (0, 4, height - 5, height - 1):
+			rows[y] = prev
+	for x, y in ((0, 0), (width - 1, 0), (0, height - 1), (width - 1, height - 1), (4, 4), (width - 5, 4), (4, height - 5), (width - 5, height - 5)):
+		alpha = rows[y][x * 4 + 3]
+		if alpha != 0:
+			fail(f"{png_path}: outer corner ({x},{y}) alpha={alpha}, want 0 (transparent rounded corner; never export with qlmanage/sips)")
 
 
 def collect_plugin_files(pdir: Path) -> list[Path]:
@@ -98,10 +179,7 @@ def build_all(repo_root: Path, base_url: str, out_dir: Path, index_path: Path, c
 		entry = str(manifest.get("entry", "plugin.ts")).strip() or "plugin.ts"
 		if not (pdir / entry).is_file():
 			fail(f"{pdir}: missing entry script {entry}")
-		for asset_key in ("icon", "iconPng"):
-			asset_rel = str(manifest.get(asset_key, "")).strip()
-			if asset_rel and not (pdir / asset_rel).is_file():
-				fail(f"{pdir}: missing {asset_key} file {asset_rel}")
+		verify_icon_assets(pdir, manifest)
 
 		meta: dict = {}
 		meta_path = pdir / "market.json"
