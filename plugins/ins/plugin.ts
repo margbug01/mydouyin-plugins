@@ -39,6 +39,28 @@ import {
   writePersistedMeta,
 } from "./api";
 
+export interface CardBadge {
+  text?: string;
+  icon?: string;
+  position?: string;
+  color?: string;
+}
+
+export interface CardAuthorView {
+  handle?: string;
+  ring_colors?: string[];
+  verified_kind?: string;
+}
+
+export interface CardAction {
+  id: string;
+  label?: string;
+  icon?: string;
+  count?: number;
+  active?: boolean;
+  active_color?: string;
+}
+
 export interface CatalogCard {
   id: string;
   work_id?: string;
@@ -58,6 +80,10 @@ export interface CatalogCard {
   author_id?: string;
   author_token?: string;
   read_at?: number;
+  badges?: CardBadge[];
+  author_view?: CardAuthorView;
+  meta_items?: string[];
+  actions?: CardAction[];
 }
 
 export interface FeedSection {
@@ -267,6 +293,11 @@ const HOME_CHANNEL = {
   id: "home",
   title: "首页",
   kind: "grid",
+  icon: "icons/home.svg",
+  view: "masonry",
+  viewOptions: {
+    cardStyle: "social_home",
+  },
   filters: [
     {
       key: "feed",
@@ -283,6 +314,10 @@ const EXPLORE_CHANNEL = {
   id: "explore",
   title: "探索",
   kind: "grid",
+  view: "masonry",
+  viewOptions: {
+    cardStyle: "social",
+  },
   filters: [
     {
       key: "category",
@@ -305,12 +340,24 @@ const VIDEO_CHANNEL = {
   id: "video",
   title: "Reels",
   kind: "short_feed",
+  icon: "icons/reels.svg",
+  view: "masonry",
+  viewOptions: {
+    cardStyle: "reels",
+    minAspect: 0.56,
+    maxAspect: 0.78,
+    defaultAspect: 0.5625,
+  },
 };
 
 const ME_CHANNEL = {
   id: "me",
   title: "主页",
   kind: "grid",
+  view: "profile",
+  viewOptions: {
+    cardStyle: "social",
+  },
   filters: [
     {
       key: "tab",
@@ -441,6 +488,21 @@ function mediaToCard(m: NormalizedMedia): CatalogCard {
   const remarks = m.hasVideo
     ? (m.slides.length > 1 ? "视频合集" : "视频")
     : (m.slides.length > 1 ? `${m.slides.length} 图` : "图文");
+  const handle = m.user.username || m.user.fullName || authorId || "";
+  const badges: CardBadge[] = [];
+  if (m.slides.length > 1) {
+    badges.push({ icon: "images", text: remarks, position: "top_right" });
+  } else if (m.hasVideo) {
+    badges.push({ icon: "reels", text: "Reels", position: "top_right" });
+  }
+  const metaItems: string[] = [];
+  if (m.takenAtSec > 0) {
+    const rel = fmtRelativeTime(m.takenAtSec);
+    if (rel) metaItems.push(rel);
+  }
+  if (m.location) {
+    metaItems.push(m.location);
+  }
 
   return {
     id: m.canonicalId,
@@ -459,6 +521,9 @@ function mediaToCard(m: NormalizedMedia): CatalogCard {
     description: m.caption || undefined,
     remarks,
     read_at: m.takenAtSec > 0 ? m.takenAtSec * 1000 : undefined,
+    badges: badges.length > 0 ? badges : undefined,
+    author_view: handle ? { handle, ring_colors: ["#FEDA75", "#D62976"] } : undefined,
+    meta_items: metaItems.length > 0 ? metaItems : undefined,
   };
 }
 
@@ -1180,6 +1245,13 @@ async function loadTimelineMedias(
     );
     if (src) kvSet(paginationSourceKey, src);
   };
+  // 刷新接着翻到最远的那一页往后取（#1295）：刷新游标以前只记第一页的下一页，
+  // 往下翻过再刷新，拿到的正是翻过的第二页，每次刷新十二条里重复十条。
+  const saveLaterCursor = (next: { cursor: string; hasMore: boolean }) => {
+    if (!next.cursor) return;
+    kvSet(cursorKey(page + 1), next.cursor);
+    if (next.hasMore) kvSet(refreshCursorKey, next.cursor);
+  };
   const savePage1Cursors = (next: { cursor: string; hasMore: boolean }, hasMedias: boolean) => {
     if (next.cursor) kvSet(cursorKey(2), next.cursor);
     if (hasMedias && next.hasMore && next.cursor) {
@@ -1200,6 +1272,10 @@ async function loadTimelineMedias(
     if (afterCursor) {
       const pgSrc = kvGet(paginationSourceKey);
       if (pgSrc) dataObj.pagination_source = pgSrc;
+    } else if (variant === "following") {
+      // 不带 pagination_source 时 Instagram 不理 variant，已关注的第一页回的是
+      // 推荐流：没关注任何人的账号也看到十条陌生人的帖子，网页却是空的。
+      dataObj.pagination_source = "following";
     }
     return {
       after: afterCursor,
@@ -1287,8 +1363,8 @@ async function loadTimelineMedias(
     const next = nextCursorOf(data);
     if (page === 1) {
       savePage1Cursors(next, medias.length > 0);
-    } else if (next.cursor) {
-      kvSet(cursorKey(page + 1), next.cursor);
+    } else {
+      saveLaterCursor(next);
     }
     if (medias.length > 0) {
       if (variant === "home" && page === 1) {
@@ -1365,8 +1441,8 @@ async function loadTimelineMedias(
     const next = nextCursorOf(data);
     if (page === 1) {
       savePage1Cursors(next, medias.length > 0);
-    } else if (next.cursor) {
-      kvSet(cursorKey(page + 1), next.cursor);
+    } else {
+      saveLaterCursor(next);
     }
     if (medias.length > 0) {
       return { medias, hasMore: next.hasMore };
@@ -1518,7 +1594,9 @@ async function loadHomeForYouFallback(
           dec.kind === "grid"
             ? await fetchWebExploreGridPage(dec.value)
             : await fetchTopicalExploreCursorPage(dec.value, false);
-        kvSet(cursorKey(page + 1), encodeCursor(dec.kind, res.nextCursor));
+        const enc = encodeCursor(dec.kind, res.nextCursor);
+        kvSet(cursorKey(page + 1), enc);
+        if (res.hasMore && enc) kvSet(refreshKey, enc); // 刷新接着最远的一页（#1295）
         return { medias: res.medias, hasMore: res.hasMore };
       } catch (e) {
         markEndpointDeadIfHtmlOrMissing(
@@ -1600,6 +1678,7 @@ async function loadReelsMedias(
           }
         } else if (next.cursor) {
           kvSet(cursorKey(page + 1), next.cursor);
+          if (next.hasMore) kvSet(refreshKey, next.cursor); // 刷新接着最远的一页（#1295）
         }
         if (medias.length > 0 || page > 1) {
           return { medias, hasMore: next.hasMore };
@@ -1776,6 +1855,7 @@ async function loadExploreMedias(
         try {
           const res = await fetchTopicalExploreCursorPage(cursor, homeIds.size > 0);
           if (res.nextCursor) kvSet(cursorKey(page + 1), res.nextCursor);
+          if (res.hasMore && res.nextCursor) kvSet(refreshKey, res.nextCursor); // 刷新接着最远的一页（#1295）
           return { medias: excludeHomeOverlap(res.medias), hasMore: res.hasMore };
         } catch (e) {
           markEndpointDeadIfHtmlOrMissing("topical_explore", e);

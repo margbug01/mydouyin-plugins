@@ -142,6 +142,10 @@ const KV_GUEST_TOKEN_AT = "tw_guest_token_at";
 const KV_VIEWER_SN = "tw_viewer_sn";
 const KV_VIEWER_RID = "tw_viewer_rid";
 const KV_EPOCH = "tw_cache_epoch";
+const KV_HOME_TOP = "tw_home_top";
+const KV_HOME_SEEN = "tw_home_seen";
+const KV_GUEST_SEEN = "tw_guest_seen:";
+const KV_GUEST_NEXT = "tw_guest_next:";
 const GUEST_TOKEN_TTL_MS = 20 * 60 * 1000;
 const TWEET_CACHE_TTL_MS = 5 * 60 * 1000;
 const COMMENTS_CACHE_TTL_MS = 60 * 1000;
@@ -260,11 +264,13 @@ export interface NormalizedTweet {
   translation?: NormalizedTranslation;
   translatable: boolean;
   inReplyToScreenName: string;
+  replyMentions: string[]; // 回复开头自动带上的 @，正文里已去掉
 }
 
 export interface TimelineResult {
   tweets: NormalizedTweet[];
   nextCursor: string;
+  topCursor?: string;
 }
 
 export interface ReplyThread {
@@ -591,6 +597,8 @@ export function importCookie(raw: string): void {
   kvSet(KV_GUEST_TOKEN_AT, "");
   kvSet(KV_VIEWER_SN, "");
   kvSet(KV_VIEWER_RID, "");
+  kvSet(KV_HOME_TOP, "");
+  kvSet(KV_HOME_SEEN, "");
   invalidateCaches();
 }
 
@@ -600,6 +608,8 @@ export function logoutSession(): void {
   kvSet(KV_GUEST_TOKEN_AT, "");
   kvSet(KV_VIEWER_SN, "");
   kvSet(KV_VIEWER_RID, "");
+  kvSet(KV_HOME_TOP, "");
+  kvSet(KV_HOME_SEEN, "");
   invalidateCaches();
 }
 
@@ -1126,6 +1136,7 @@ function extractGrokTranslation(
   originalText: string,
   fallbackUrls: any[],
   selfMediaUrls: Set<string>,
+  replyMentions: string[] = [],
 ): NormalizedTranslation | undefined {
   if (!grokObj || grokObj.is_available !== true) return undefined;
   const data = grokObj.data;
@@ -1135,7 +1146,10 @@ function extractGrokTranslation(
   const rawTrans = trimStr(data.translation) || trimStr(data.preview_translation);
   if (!rawTrans) return undefined;
   const transUrls = Array.isArray(data.entities?.urls) ? data.entities.urls : [];
-  const cleaned = normalizeTranslationText(rawTrans, transUrls, fallbackUrls, selfMediaUrls);
+  const cleaned = dropReplyMentions(
+    normalizeTranslationText(rawTrans, transUrls, fallbackUrls, selfMediaUrls),
+    replyMentions,
+  );
   if (!cleaned || cleaned === trimStr(originalText)) return undefined;
   return {
     text: cleaned,
@@ -1270,6 +1284,28 @@ function deriveTitle(text: string, screenName: string, playable: boolean, hasPho
   return `${handle} 的推文`;
 }
 
+// 回复的 full_text 开头是 X 自动加的「@贴主 …」，官网不显示，正文从
+// display_text_range 的起点算起。返回藏起来的那几个用户名（小写）。
+function hiddenReplyMentions(tweet: any, fullText: string): string[] {
+  const range = tweet.details?.display_text_range ?? tweet.legacy?.display_text_range;
+  const start = Array.isArray(range) ? parseNum(range[0]) : 0;
+  const head = start > 0 ? Array.from(fullText).slice(0, start).join("") : "";
+  if (!/^(@\w+\s+)+$/.test(head)) return [];
+  return (head.match(/\w+/g) || []).map((n) => n.toLowerCase());
+}
+
+// 去掉 text 开头的这些 @，最多各去一次：写的人自己又打的一个会留下。
+function dropReplyMentions(text: string, hidden: string[]): string {
+  const left = [...hidden];
+  for (;;) {
+    const m = /^\s*@(\w+)\s*/.exec(text);
+    const i = m ? left.indexOf(m[1].toLowerCase()) : -1;
+    if (!m || i < 0) return text;
+    left.splice(i, 1);
+    text = text.slice(m[0].length);
+  }
+}
+
 export function normalizeTweet(raw: any, depth = 0): NormalizedTweet | null {
   let tweet = unwrapTweetObject(raw);
   if (!tweet) return null;
@@ -1356,7 +1392,8 @@ export function normalizeTweet(raw: any, depth = 0): NormalizedTweet | null {
   for (const mShort of mediaShortUrls) {
     text = text.split(mShort).join("");
   }
-  text = decodeHtmlEntities(text).replace(/[ \t]+\n/g, "\n").trim();
+  const replyMentions = hiddenReplyMentions(tweet, baseFullText);
+  text = dropReplyMentions(decodeHtmlEntities(text).replace(/[ \t]+\n/g, "\n").trim(), replyMentions);
 
   const selfMediaUrlSet = new Set<string>(mediaShortUrls);
   const translation = extractGrokTranslation(
@@ -1364,6 +1401,7 @@ export function normalizeTweet(raw: any, depth = 0): NormalizedTweet | null {
     text,
     urls,
     selfMediaUrlSet,
+    replyMentions,
   );
   const translatable = Boolean(tweet.is_translatable);
 
@@ -1688,7 +1726,12 @@ export function normalizeTweet(raw: any, depth = 0): NormalizedTweet | null {
     quoted,
     translation,
     translatable,
-    inReplyToScreenName: trimStr(tweet.details?.in_reply_to_screen_name || legacy.in_reply_to_screen_name),
+    inReplyToScreenName: trimStr(
+      tweet.reply_to_user_results?.result?.core?.screen_name ||
+        tweet.details?.in_reply_to_screen_name ||
+        legacy.in_reply_to_screen_name,
+    ),
+    replyMentions,
   };
   cacheTweet(normalized);
   return normalized;
@@ -1696,7 +1739,7 @@ export function normalizeTweet(raw: any, depth = 0): NormalizedTweet | null {
 
 // ---------- Timeline 指令解析 ----------
 
-function extractCursor(node: any): { isBottom: boolean; isShowMore: boolean; value: string } | null {
+function extractCursor(node: any): { isBottom: boolean; isTop: boolean; isShowMore: boolean; value: string } | null {
   if (!node || typeof node !== "object") return null;
   const tn = trimStr(node.__typename || node.entryType);
   if (tn !== "TimelineTimelineCursor" && !node.cursorType && !node.cursor_type) return null;
@@ -1705,6 +1748,7 @@ function extractCursor(node: any): { isBottom: boolean; isShowMore: boolean; val
   if (!value) return null;
   return {
     isBottom: ct === "bottom",
+    isTop: ct === "top",
     isShowMore: ct === "showmore" || ct === "showmorethreads" || ct === "showmorethreadsprompt",
     value,
   };
@@ -1721,6 +1765,7 @@ export function extractTimeline(instructions: any): TimelineResult {
   const tweets: NormalizedTweet[] = [];
   const seen = new Set<string>();
   let nextCursor = "";
+  let topCursor = "";
 
   const pushTweet = (raw: any, pinned = false) => {
     const t = normalizeTweet(raw);
@@ -1748,9 +1793,13 @@ export function extractTimeline(instructions: any): TimelineResult {
       const content = entry?.content;
       if (!content || typeof content !== "object") continue;
 
-      const topCursor = extractCursor(content);
-      if (topCursor?.isBottom && !nextCursor) {
-        nextCursor = topCursor.value;
+      const entryCursor = extractCursor(content);
+      if (entryCursor?.isTop && !topCursor) {
+        topCursor = entryCursor.value;
+        continue;
+      }
+      if (entryCursor?.isBottom && !nextCursor) {
+        nextCursor = entryCursor.value;
         continue;
       }
 
@@ -1780,7 +1829,7 @@ export function extractTimeline(instructions: any): TimelineResult {
       }
     }
   }
-  return { tweets, nextCursor };
+  return { tweets, nextCursor, topCursor };
 }
 
 export function extractTweetDetail(data: any, focalTweetId: string): TweetDetailResult {
@@ -1919,17 +1968,35 @@ export function extractTweetDetail(data: any, focalTweetId: string): TweetDetail
 
 // ---------- 高层接口封装 ----------
 
+// 推荐时间线照 x-web 的三种请求来（#1295）：打开发 launch；往下翻带 Bottom
+// 游标、不带 requestContext；刷新发 ptr，带上次第一页的 Top 游标，只要比那
+// 一页新的。seenTweetIds 是上一批给出的帖子。每次刷新都发 launch，X 就当
+// 重新打开，几次之后绕回前面几批。ptr 没有新帖或出错时退回 launch。
 export async function fetchHomeTimeline(cursor: string): Promise<TimelineResult> {
+  const top = cursor ? "" : kvGet(KV_HOME_TOP);
+  let res = top ? await homeTimeline(top, "ptr").catch(() => null) : null;
+  if (!res?.tweets.length) res = await homeTimeline(cursor, cursor ? undefined : "launch");
+  if (!cursor && res.topCursor) kvSet(KV_HOME_TOP, res.topCursor);
+  return res;
+}
+
+async function homeTimeline(cursor: string, requestContext?: string): Promise<TimelineResult> {
+  let seenTweetIds: string[] = [];
+  try {
+    seenTweetIds = JSON.parse(kvGet(KV_HOME_SEEN) || "[]");
+  } catch { /* ignore */ }
   const data = await gqlQuery(OPS.HomeTimeline, {
     count: 20,
     cursor: cursor || undefined,
-    seenTweetIds: [],
-    requestContext: cursor ? "scroll" : "launch",
+    seenTweetIds,
+    requestContext,
   });
-  return extractTimeline(
+  const res = extractTimeline(
     data?.home_timeline?.home_timeline_urt?.instructions ||
       data?.home?.home_timeline_urt?.instructions,
   );
+  if (res.tweets.length) kvSet(KV_HOME_SEEN, JSON.stringify(res.tweets.map((t) => t.id)));
+  return res;
 }
 
 export async function fetchFollowingTimeline(cursor: string): Promise<TimelineResult> {
@@ -1959,6 +2026,68 @@ export async function fetchGuestTopicTimeline(tag: string, cursor: string): Prom
     cursor: cursor || undefined,
   });
   return extractTimeline(data?.global_trending_search_timeline_logged_out?.timeline?.instructions);
+}
+
+// 访客能翻的话题榜，热度高的在前。News、Animals 几百次浏览，不收。
+const GUEST_TOPICS = [
+  "AI", "Gaming", "Anime", "Music", "Video", "Art", "Movies", "Travel",
+  "Space", "Photography", "Sports", "Technology", "Science", "Business", "Food",
+];
+const GUEST_PAGE = 10; // 一页至少给这么多没看过的，话题榜还有就接着取
+const GUEST_SEEN_MAX = 800; // 各榜约 300 条，帖子一天后就不在榜上了
+
+// 访客的「为你推荐」和「视频」。X 给访客的热门榜一整天都是同样 20 条，没有
+// 游标，多要也只给 20 条；每个话题榜也是 20 条，彼此几乎不重复（2026-12-24
+// 实测）。所以热门榜之后轮着接话题榜，去掉 feed 以前给过的。游标是这一轮还
+// 剩几个话题；全看过了，刷新就从头再来。
+export async function fetchGuestMix(
+  feed: "home" | "video",
+  cursor: string,
+  want: (t: NormalizedTweet) => boolean = () => true,
+): Promise<TimelineResult> {
+  let seen: string[] = [];
+  try {
+    seen = JSON.parse(kvGet(KV_GUEST_SEEN + feed) || "[]");
+  } catch { /* ignore */ }
+  let next = parseNum(kvGet(KV_GUEST_NEXT + feed));
+  let left = cursor ? parseNum(cursor) : GUEST_TOPICS.length;
+  let failure: unknown = null;
+  const board = (p: Promise<TimelineResult>) =>
+    p.then((r) => r.tweets.filter(want)).catch((e) => {
+      failure = e;
+      return [] as NormalizedTweet[];
+    });
+
+  await ensureGuestToken(); // 一次拿好，免得下面几个请求各要一个
+  const known = new Set(seen);
+  const all = new Map<string, NormalizedTweet>();
+  let fresh: NormalizedTweet[] = [];
+  let trending = cursor ? [] : [board(fetchTrendingTimeline(""))];
+  for (let take = 2; left > 0 && fresh.length < GUEST_PAGE; take = 4) {
+    const topics: Promise<NormalizedTweet[]>[] = [];
+    for (; topics.length < take && left > 0; left--) {
+      topics.push(board(fetchGuestTopicTimeline(GUEST_TOPICS[next % GUEST_TOPICS.length], "")));
+      next = (next + 1) % GUEST_TOPICS.length;
+    }
+    const boards = await Promise.all(topics);
+    const longest = Math.max(...boards.map((b) => b.length));
+    const mixed = (await Promise.all(trending)).flat();
+    trending = [];
+    for (let i = 0; i < longest; i++) {
+      for (const b of boards) if (b[i]) mixed.push(b[i]);
+    }
+    for (const t of mixed) all.set(t.id, all.get(t.id) || t);
+    fresh = [...all.values()].filter((t) => !known.has(t.id));
+  }
+  if (!all.size && failure) throw failure;
+  if (!cursor && !fresh.length) {
+    seen = [];
+    fresh = [...all.values()].slice(0, 2 * GUEST_PAGE);
+    left = GUEST_TOPICS.length;
+  }
+  kvSet(KV_GUEST_NEXT + feed, String(next));
+  kvSet(KV_GUEST_SEEN + feed, JSON.stringify([...seen, ...fresh.map((t) => t.id)].slice(-GUEST_SEEN_MAX)));
+  return { tweets: fresh, nextCursor: left > 0 ? String(left) : "" };
 }
 
 export async function fetchSearchTimeline(
@@ -2311,7 +2440,10 @@ export async function translateTweet(tweetId: string, destLang = ""): Promise<No
   const res = await restGet(path);
   const rawText = trimStr(res?.translation);
   const transUrls = Array.isArray(res?.entities?.urls) ? res.entities.urls : [];
-  const text = normalizeTranslationText(rawText, transUrls, [], new Set<string>());
+  const text = dropReplyMentions(
+    normalizeTranslationText(rawText, transUrls, [], new Set<string>()),
+    getCachedTweet(id)?.replyMentions || [],
+  );
   if (!text) {
     throw new Error("twitter: 暂无可用翻译");
   }

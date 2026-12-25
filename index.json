@@ -42,7 +42,7 @@
       "name": "MyDongpian",
       "label": "懂片帝",
       "labelEn": "Dongpian",
-      "version": "0.1.4",
+      "version": "0.1.7",
       "author": "MyDouyin Official",
       "description": "聚合电影、剧集、动漫、综艺、竖屏短剧与追剧周表，支持自然语言 AI 剧情找片与多线路弹幕播放",
       "descriptionEn": "Movies, series, anime, variety, vertical short dramas, release schedule, streaming AI plot finder, and multi-line danmaku",
@@ -58,6 +58,7 @@
         "suggest",
         "danmaku",
         "ai_search",
+        "settings",
         "cookie_auth"
       ],
       "tags": [
@@ -75,8 +76,8 @@
         "Danmaku"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/dongpian/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/dongpian-0.1.4.mdp",
-      "sha256": "1693253ee706d81d246ba6fece5283b69834f70bb6681bdece4cf36d897b84c2",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/dongpian-0.1.7.mdp",
+      "sha256": "abecfedb9d327d4164e633eb63fb28728e6a8b5998c14d15c58fa1b44f6b5d3c",
       "official": true
     },
     {
@@ -84,7 +85,7 @@
       "name": "MyIns",
       "label": "Instagram",
       "labelEn": "Instagram",
-      "version": "0.1.9",
+      "version": "0.1.11",
       "author": "MyDouyin Official",
       "description": "Instagram 图文、多图轮播与 Reels 短视频：推荐与分类瀑布流、博主主页、关键词与话题搜索、无损原图浏览、多码率视频播放、评论互动与网页/Cookie 登录",
       "descriptionEn": "Instagram photos, carousels, and Reels: masonry waterfall feeds, discovery channels, creator profiles, search, full-resolution gallery viewer, multi-bitrate video playback, comments, interactions, and Web/Cookie sign-in",
@@ -118,8 +119,8 @@
         "Waterfall"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/ins/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/ins-0.1.9.mdp",
-      "sha256": "c44202412680019d1eb682e072fc65ed5daccf05b5de9dc9228118a69e609b6a",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/ins-0.1.11.mdp",
+      "sha256": "3cb72fb18542d22292cc570b6e3e6b77d935367178251907f824ff0e0de98371",
       "official": true
     },
     {
@@ -208,7 +209,7 @@
       "name": "MyTwitter",
       "label": "推特",
       "labelEn": "X (Twitter)",
-      "version": "0.1.1",
+      "version": "0.1.3",
       "author": "MyDouyin Official",
       "description": "X (Twitter) 推文与视频时间线：免登录浏览热门趋势与话题，支持内置网页登录与 Cookie 导入，含为你推荐/正在关注/书签/个人资料、蓝V认证、Grok 自动翻译、转推与引用、文章卡片及评论互动",
       "descriptionEn": "X (Twitter) posts and video timeline: guest trending and topics, built-in WebView and Cookie sign-in, For You, Following, Bookmarks, Profile, verified badges, Grok auto-translation, retweets, articles, and replies",
@@ -241,8 +242,8 @@
         "Auto-Translate"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/twitter/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/twitter-0.1.1.mdp",
-      "sha256": "0f3a9b1a9d9839e374c4e538009a3d24989137832dd4274814050651d915caf4",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/twitter-0.1.3.mdp",
+      "sha256": "9109a4e54f77a4745cbef4e4ee98fc1314f2a9bdfb8214f24f2b060726fb52bf",
       "official": true
     },
     {
@@ -250,7 +251,7 @@
       "name": "MyWXRead",
       "label": "微信读书",
       "labelEn": "WeRead",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "author": "MyDouyin Official",
       "description": "微信读书：微信扫码登录，书架与阅读进度和网页/App 同步，榜单分类与搜索，EPUB/TXT 正文与插图，付费章试读，书评",
       "descriptionEn": "WeChat Read: WeChat QR sign-in, shelf and reading progress synced with the web and app, rankings, categories and search, EPUB/TXT chapters with pictures, paid-chapter previews, book reviews",
@@ -283,8 +284,8 @@
         "Reviews"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/weread/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/weread-0.2.6.mdp",
-      "sha256": "04244920b5c57d3ea79d8d81fb115745d6701ef118f7840cf09dd0a65b3da3e3",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/weread-0.2.7.mdp",
+      "sha256": "45a9eda596450929d3a42e178ce112032d1c0aaad58908a5aa94b325594bf6c9",
       "official": true
     },
     {
@@ -292,7 +293,7 @@
       "name": "MyXHS",
       "label": "小红书",
       "labelEn": "Xiaohongshu",
-      "version": "0.2.8",
+      "version": "0.2.13",
       "author": "MyDouyin Official",
       "description": "小红书图文与视频笔记：推荐/频道信息流、综合与视频搜索、图文图集浏览、视频多码率播放、评论区与楼中楼，支持扫码登录与 Cookie 导入",
       "descriptionEn": "Xiaohongshu (RED) image-and-video notes: recommended feed and category channels, search with sort and type filters, gallery reader, multi-bitrate playback, comments with nested replies, QR login and cookie import",
@@ -327,8 +328,8 @@
         "Comments"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/xhs/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/xhs-0.2.8.mdp",
-      "sha256": "9e64f32d825d0a4aa1b28acd6cc3dbbc926dbf7048f0a7936db12096a9194e06",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/xhs-0.2.13.mdp",
+      "sha256": "f9c0154ac6ac2b8a91662b6cd9fc5ba2d232e491537190b35903973a0ce80d73",
       "official": true
     },
     {
@@ -336,7 +337,7 @@
       "name": "MyZhihu",
       "label": "知乎",
       "labelEn": "Zhihu",
-      "version": "0.1.2",
+      "version": "0.1.5",
       "author": "MyDouyin Official",
       "description": "知乎问答、热榜、专栏长文、想法图集与知乎视频：免登录看全站热榜，支持多回答目录阅读、高清插图、视频播放、评论互动与扫码/Cookie 登录",
       "descriptionEn": "Zhihu Q&A, Hot List, Zhuanlan articles, Pin photo galleries, and ZVideos: guest hot list, multi-answer chapter reader with HD images, MP4 playback, comments, interactions, and QR/Cookie sign-in",
@@ -353,7 +354,8 @@
         "comment_post",
         "interact",
         "cookie_auth",
-        "qr_login"
+        "qr_login",
+        "settings"
       ],
       "tags": [
         "官方精选",
@@ -372,8 +374,8 @@
         "QR Login"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/zhihu/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/zhihu-0.1.2.mdp",
-      "sha256": "4015ac9302258a7cd008122d7981fd0592d2057187b189bbeda33b5f17653dab",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/zhihu-0.1.5.mdp",
+      "sha256": "4005935640ef534f6afdc35301871c6a29d464a2eb025ff19fb072d73d41f10d",
       "official": true
     }
   ]

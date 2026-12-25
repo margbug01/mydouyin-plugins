@@ -604,6 +604,25 @@ export async function fetchFollowFeed(nextUrl = "", limit = 10): Promise<{
   };
 }
 
+// fetchMemberActivities reads a member's timeline (动态). Zhihu has no list of
+// what someone voted up; their votes stand here among everything else they did.
+export async function fetchMemberActivities(urlToken: string, nextUrl = "", limit = 10): Promise<{
+  data: any[];
+  next: string;
+  isEnd: boolean;
+}> {
+  const res = await zhihuRequest<any>(
+    nextUrl ||
+      "/api/v3/moments/" + encodeURIComponent(urlToken) + "/activities?limit=" + limit + "&desktop=true",
+    { sign: true },
+  );
+  return {
+    data: Array.isArray(res?.data) ? res.data : [],
+    next: String(res?.paging?.next || ""),
+    isEnd: res?.paging?.is_end === true,
+  };
+}
+
 export async function fetchColumnsFeed(offset = 0, limit = 10): Promise<{
   data: any[];
   isEnd: boolean;
@@ -667,7 +686,7 @@ export async function fetchRingsPinFeed(nextUrl = "", offset = 0, limit = 10): P
 const QUESTION_INCLUDE =
   "detail,excerpt,answer_count,follower_count,visit_count,comment_count,topics,author";
 const ANSWER_INCLUDE =
-  "content,voteup_count,comment_count,thanks_count,favlists_count,created_time,updated_time,question,author,relationship";
+  "content,voteup_count,comment_count,thanks_count,favlists_count,created_time,updated_time,question,question.detail,question.excerpt,question.answer_count,question.follower_count,question.visit_count,question.topics,author,relationship";
 const QUESTION_FEEDS_INCLUDE =
   "data[*].content,voteup_count,comment_count,created_time,updated_time,excerpt,question,author.follower_count,author.headline,relationship.voting";
 

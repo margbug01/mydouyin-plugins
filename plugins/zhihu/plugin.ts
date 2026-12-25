@@ -30,6 +30,7 @@ import {
   fetchHotSearch,
   fetchLensVideo,
   fetchMe,
+  fetchMemberActivities,
   fetchMemberProfile,
   fetchMemberWorks,
   fetchPinDetail,
@@ -47,11 +48,19 @@ import {
   postCommentV5,
   zhihuRequest,
 } from "./api";
-import type { CommentResourceType } from "./api";
+import type { CommentResourceType, ZhihuMe } from "./api";
 import { ZHIHU_DEFAULT_EMOJIS } from "./emojis";
 import { htmlToChapter, stripHtml } from "./html";
 import type { ChapterImage } from "./html";
 import { encryptZse96Payload, buildZse96Headers, parseZhihuJSON } from "./sign";
+import {
+  adblockRevision,
+  recordBlockedItems,
+  shouldBlockFeedItem,
+  shouldBlockHotListItem,
+  zhihuCallAction,
+  zhihuSettingsSchema,
+} from "./adblock";
 
 declare const host: {
   config(): { baseUrl: string; proxyUrl: string; direct: boolean };
@@ -84,6 +93,8 @@ interface CatalogCard {
   avatar_url?: string;
   author_id?: string;
   author_token?: string;
+  media?: GalleryImage[];
+  social?: NoteSocial;
   read_at?: number;
 }
 
@@ -123,6 +134,9 @@ interface WorkDetail {
   card: CatalogCard;
   images?: GalleryImage[];
   description?: string;
+  question_desc?: string;
+  question_images?: GalleryImage[];
+  follower_count?: number;
   current_episode_count?: number;
   total_episode_count?: number;
   episode_progress_text?: string;
@@ -215,6 +229,11 @@ function throwNeedLogin(): never {
   throw new ZhihuApiError(401, 40352, AUTH_REQUIRED_MSG, true);
 }
 
+async function requireMe(): Promise<ZhihuMe> {
+  const me = isLiveGuest() ? null : await fetchMe();
+  return me || throwNeedLogin();
+}
+
 // ---------- Helpers ----------
 
 function str(v: unknown): string {
@@ -284,9 +303,16 @@ function fmtCommaInt(n: number): string {
 }
 
 function normalizeUrl(raw: string): string {
-  const u = str(raw);
-  if (!u) return "";
-  if (u.startsWith("//")) return "https:" + u;
+  let u = str(raw);
+  if (!u || /^data:/i.test(u)) return "";
+  if (u.startsWith("//")) u = "https:" + u;
+  if (/^https?:\/\/link\.zhihu\.com\//i.test(u)) {
+    const target = extractUrlQueryParam(u, "target");
+    if (target) {
+      u = target.trim();
+      if (u.startsWith("//")) u = "https:" + u;
+    }
+  }
   return u;
 }
 
@@ -478,34 +504,91 @@ function pinMediaInfo(pin: any): {
   poster: string;
   text: string;
 } {
-  const contents: any[] = Array.isArray(pin?.content) ? pin.content : [];
   const images: GalleryImage[] = [];
+  const seenImg: Record<string, boolean> = {};
+  const addImage = (rawUrl: string, w?: number, h?: number): void => {
+    const u = normalizeUrl(rawUrl);
+    if (!u || seenImg[u]) return;
+    seenImg[u] = true;
+    images.push({
+      url: u,
+      width: w && w > 0 ? w : undefined,
+      height: h && h > 0 ? h : undefined,
+    });
+  };
+
   const texts: string[] = [];
   let videoId = "";
   let poster = "";
 
-  for (const c of contents) {
-    if (!c || typeof c !== "object") continue;
-    const t = str(c.type).toLowerCase();
-    if (t === "image") {
-      const u = normalizeUrl(str(c.original_url || c.url || c.thumbnail));
-      if (u) {
-        images.push({
-          url: u,
-          width: num(c.width) || undefined,
-          height: num(c.height) || undefined,
-        });
+  if (Array.isArray(pin?.content)) {
+    for (const c of pin.content) {
+      if (!c || typeof c !== "object") continue;
+      const t = str(c.type).toLowerCase();
+      if (t === "image") {
+        addImage(
+          str(c.original_url || c.watermark_url || c.url || c.thumbnail),
+          num(c.width),
+          num(c.height),
+        );
+      } else if (t === "video") {
+        videoId = str(c.video_id || c.id || c.lens_id);
+        poster = normalizeUrl(str(c.thumbnail || c.cover_url || c.url));
+      } else if (t === "text") {
+        const rawHtml = str(c.content || c.own_text);
+        if (rawHtml.indexOf("<img") >= 0) {
+          const parsed = htmlToChapter(rawHtml);
+          for (const im of parsed.images) addImage(im.url);
+        }
+        const txt = stripHtml(rawHtml);
+        if (txt) texts.push(txt);
       }
-    } else if (t === "video") {
-      videoId = str(c.video_id || c.id || c.lens_id);
-      poster = normalizeUrl(str(c.thumbnail || c.cover_url || c.url));
-    } else if (t === "text") {
-      const txt = stripHtml(str(c.content || c.own_text));
-      if (txt) texts.push(txt);
     }
   }
-  const fallbackText = stripHtml(str(pin?.excerpt_title || pin?.content_html || ""));
-  const text = texts.join("\n").trim() || fallbackText;
+
+  const rawHtmlBody =
+    typeof pin?.content === "string" ? str(pin.content) : str(pin?.content_html || "");
+  if (rawHtmlBody && rawHtmlBody.indexOf("<img") >= 0) {
+    const parsed = htmlToChapter(rawHtmlBody);
+    for (const im of parsed.images) addImage(im.url);
+  }
+
+  const extraImgArrays = [pin?.images, pin?.image_list];
+  for (const arr of extraImgArrays) {
+    if (!Array.isArray(arr)) continue;
+    for (const it of arr) {
+      if (typeof it === "string") {
+        addImage(it);
+      } else if (it && typeof it === "object") {
+        addImage(
+          str(it.original_url || it.watermark_url || it.url || it.thumbnail),
+          num(it.width),
+          num(it.height),
+        );
+      }
+    }
+  }
+
+  const fallbackText = stripHtml(str(pin?.excerpt_title || rawHtmlBody || ""));
+  let text = texts.join("\n").trim() || fallbackText;
+
+  if (pin?.origin_pin && typeof pin.origin_pin === "object") {
+    const origin = pinMediaInfo(pin.origin_pin);
+    if (images.length === 0 && !videoId) {
+      for (const im of origin.images) addImage(im.url, im.width, im.height);
+      if (!videoId && origin.videoId) {
+        videoId = origin.videoId;
+        poster = origin.poster;
+      }
+    }
+    if (origin.text) {
+      const originAuthor = str(pin.origin_pin?.author?.name);
+      const quoted = (originAuthor ? "@" + originAuthor + "：" : "") + origin.text;
+      if (!text) text = quoted;
+      else if (text.indexOf(origin.text) < 0) text = text + "\n// " + quoted;
+    }
+  }
+
   if (images.length > 0) {
     return { kind: "gallery", images, videoId, poster: images[0].url, text };
   }
@@ -529,6 +612,17 @@ function mapTargetCard(rawTarget: any, highlight?: any): CatalogCard | null {
   const authorAvatar = normalizeUrl(str(author.avatar_url));
   const voteCount = num(rawTarget.voteup_count || rawTarget.like_count || rawTarget.liked_count);
   const commentCount = num(rawTarget.comment_count);
+  const collectCount = num(
+    rawTarget.favlists_count || rawTarget.favorite_count || rawTarget.collect_count,
+  );
+  const cardSocial: NoteSocial | undefined =
+    collectCount > 0
+      ? {
+          likes: voteCount || undefined,
+          collects: collectCount,
+          comments: commentCount || undefined,
+        }
+      : undefined;
 
   const remarksArr: string[] = [];
   if (authorName) remarksArr.push(authorName);
@@ -570,6 +664,7 @@ function mapTargetCard(rawTarget: any, highlight?: any): CatalogCard | null {
       author_token: authorToken || undefined,
       heat_value: voteCount || undefined,
       score: commentCount > 0 ? String(commentCount) : undefined,
+      social: cardSocial,
       playable: false,
     };
   }
@@ -601,6 +696,7 @@ function mapTargetCard(rawTarget: any, highlight?: any): CatalogCard | null {
       author_token: authorToken || undefined,
       heat_value: voteCount || undefined,
       score: commentCount > 0 ? String(commentCount) : undefined,
+      social: cardSocial,
       playable: false,
     };
   }
@@ -642,12 +738,16 @@ function mapTargetCard(rawTarget: any, highlight?: any): CatalogCard | null {
     const info = pinMediaInfo(rawTarget);
     const title = (info.text || stripHtml(str(highlight?.title || rawTarget.excerpt_title))).slice(0, 64) || "知乎想法";
     rememberBareKind(id, "pin");
+    if (Array.isArray(rawTarget.content) && rawTarget.content.length > 0) {
+      cacheSet("zh_pin_" + id, JSON.stringify(rawTarget));
+    }
     return {
       id: "pin:" + id,
       work_id: "pin:" + id,
       title,
       content_kind: info.kind,
       poster_url: info.poster || undefined,
+      media: info.images.length > 0 ? info.images : undefined,
       remarks:
         [authorName, info.kind === "gallery" ? info.images.length + " 图" : "圈子", voteCount > 0 ? fmtCount(voteCount) + " 赞" : ""]
           .filter(Boolean)
@@ -660,6 +760,7 @@ function mapTargetCard(rawTarget: any, highlight?: any): CatalogCard | null {
       author_token: authorToken || undefined,
       heat_value: voteCount || undefined,
       score: commentCount > 0 ? String(commentCount) : undefined,
+      social: cardSocial,
       playable: info.kind === "video",
     };
   }
@@ -674,7 +775,7 @@ function mapTargetCard(rawTarget: any, highlight?: any): CatalogCard | null {
       work_id: "question:" + id,
       title: title || "知乎问题",
       content_kind: "question",
-      poster_url: normalizeUrl(str(rawTarget.thumbnail || authorAvatar)),
+      poster_url: normalizeUrl(str(rawTarget.thumbnail)) || undefined,
       remarks: ansCount > 0 ? ansCount + " 回答" : "问答",
       description: excerpt,
       score: ansCount > 0 ? String(ansCount) : undefined,
@@ -758,20 +859,41 @@ function buildMomentArea(item: any, target: any): string {
   return head;
 }
 
-function mapFeedArray(items: any[], withMomentArea = false): CatalogCard[] {
+const ADBLOCK_REFILL_MIN_CARDS = 4;
+
+function filterRawFeedItems(items: any[]): { kept: any[]; blocked: number } {
+  const kept: any[] = [];
+  let blocked = 0;
+  for (const item of items) {
+    if (!item || typeof item !== "object") continue;
+    const itemType = str(item.type).toLowerCase();
+    if (itemType === "ai_zhida") continue;
+    const target = item.target || item.object;
+    if (str(target?.type).toLowerCase() === "ai_zhida") continue;
+    if (shouldBlockFeedItem(item).blocked) {
+      blocked++;
+      continue;
+    }
+    kept.push(item);
+  }
+  if (blocked > 0) {
+    recordBlockedItems(blocked);
+  }
+  return { kept, blocked };
+}
+
+function mapRawFeedItems(items: any[], withMomentArea = false): CatalogCard[] {
   const out: CatalogCard[] = [];
   const seen: Record<string, boolean> = {};
   for (const item of items) {
     if (!item || typeof item !== "object") continue;
-    const itemType = str(item.type).toLowerCase();
-    if (itemType === "ai_zhida" || itemType === "ad" || itemType === "zvideo_ad") continue;
     const target =
       item.target ||
       item.object ||
-      (item.column && typeof item.column === "object"
+      // An article names the column it is in; it is not that column.
+      (item.column && typeof item.column === "object" && item.type !== "article"
         ? { ...item.column, type: "column" }
         : item);
-    if (str(target?.type).toLowerCase() === "ai_zhida") continue;
     const card = mapTargetCard(target, item.highlight);
     if (card && !seen[card.id]) {
       if (withMomentArea) {
@@ -783,6 +905,116 @@ function mapFeedArray(items: any[], withMomentArea = false): CatalogCard[] {
     }
   }
   return out;
+}
+
+function mapFeedArray(items: any[], withMomentArea = false): CatalogCard[] {
+  const { kept } = filterRawFeedItems(items);
+  return mapRawFeedItems(kept, withMomentArea);
+}
+
+function mergeUniqueCards(base: CatalogCard[], extra: CatalogCard[]): CatalogCard[] {
+  const seen: Record<string, boolean> = {};
+  const out: CatalogCard[] = [];
+  for (const c of base) {
+    if (!seen[c.id]) {
+      seen[c.id] = true;
+      out.push(c);
+    }
+  }
+  for (const c of extra) {
+    if (!seen[c.id]) {
+      seen[c.id] = true;
+      out.push(c);
+    }
+  }
+  return out;
+}
+
+async function fetchFilteredRecommendPage(
+  cursor: string,
+  limit: number,
+): Promise<{ cards: CatalogCard[]; next: string; isEnd: boolean }> {
+  const first = await fetchRecommendFeed(cursor, limit);
+  const f1 = filterRawFeedItems(first.data);
+  let cards = mapRawFeedItems(f1.kept);
+  let next = first.next;
+  let isEnd = first.isEnd;
+
+  if (f1.blocked > 0 && cards.length < ADBLOCK_REFILL_MIN_CARDS && !isEnd && next) {
+    const second = await fetchRecommendFeed(next, limit);
+    const f2 = filterRawFeedItems(second.data);
+    cards = mergeUniqueCards(cards, mapRawFeedItems(f2.kept));
+    next = second.next;
+    isEnd = second.isEnd;
+  }
+
+  return { cards, next, isEnd };
+}
+
+async function fetchFilteredFollowPage(
+  cursor: string,
+  limit: number,
+): Promise<{ cards: CatalogCard[]; next: string; isEnd: boolean }> {
+  const first = await fetchFollowFeed(cursor, limit);
+  const f1 = filterRawFeedItems(first.data);
+  let cards = mapRawFeedItems(f1.kept, true);
+  let next = first.next;
+  let isEnd = first.isEnd;
+
+  if (f1.blocked > 0 && cards.length < ADBLOCK_REFILL_MIN_CARDS && !isEnd && next) {
+    const second = await fetchFollowFeed(next, limit);
+    const f2 = filterRawFeedItems(second.data);
+    cards = mergeUniqueCards(cards, mapRawFeedItems(f2.kept, true));
+    next = second.next;
+    isEnd = second.isEnd;
+  }
+
+  return { cards, next, isEnd };
+}
+
+const VOTED_MIN_CARDS = 5;
+const VOTED_MAX_READS = 8;
+
+// isVoteUp: the verb is ANSWER_VOTE_UP or MEMBER_VOTEUP_ARTICLE, by the kind.
+function isVoteUp(activity: any): boolean {
+  return /VOTE_?UP/i.test(str(activity?.verb)) || str(activity?.action_text).includes("赞同了");
+}
+
+// fetchVotedPage reads the user's timeline on from cursor until it has a few
+// things they voted up: pages of it can go by without one.
+async function fetchVotedPage(
+  me: ZhihuMe,
+  cursor: string,
+): Promise<{ cards: CatalogCard[]; next: string }> {
+  let cards: CatalogCard[] = [];
+  let next = cursor;
+  for (let read = 0; read < VOTED_MAX_READS && cards.length < VOTED_MIN_CARDS; read++) {
+    const at = next;
+    const res = await fetchMemberActivities(me.url_token || me.id, at);
+    // Not through the ad filter: these are the user's own choices.
+    const voted = res.data.filter(isVoteUp).map((activity) => ({ ...activity, actors: [me] }));
+    cards = mergeUniqueCards(cards, mapRawFeedItems(voted, true));
+    next = res.isEnd || res.next === at ? "" : res.next;
+    if (!next) break;
+  }
+  return { cards, next };
+}
+
+function filterHotRawItems(items: any[]): any[] {
+  const kept: any[] = [];
+  let blocked = 0;
+  for (const item of items) {
+    if (!item || typeof item !== "object") continue;
+    if (shouldBlockHotListItem(item).blocked) {
+      blocked++;
+      continue;
+    }
+    kept.push(item);
+  }
+  if (blocked > 0) {
+    recordBlockedItems(blocked);
+  }
+  return kept;
 }
 
 // ---------- Progress Persistence ----------
@@ -819,6 +1051,23 @@ function loadReadRecord(bookId: string): SavedProgress | null {
 
 // ---------- Channels & Home Feed ----------
 
+const ME_CHANNEL = {
+  id: "me",
+  title: "主页",
+  kind: "grid",
+  filters: [
+    {
+      key: "tab",
+      label: "栏目",
+      options: [
+        { value: "liked", label: "赞同" },
+        { value: "saved", label: "收藏" },
+        { value: "posts", label: "回答" },
+      ],
+    },
+  ],
+};
+
 export function channels(): any[] {
   return [
     { id: "follow", title: "关注", kind: "grid" },
@@ -827,13 +1076,14 @@ export function channels(): any[] {
     { id: "column", title: "专栏", kind: "grid" },
     { id: "pin", title: "圈子", kind: "grid" },
     { id: "zvideo", title: "视频", kind: "grid" },
+    ME_CHANNEL,
   ];
 }
 
 async function loadHotCards(limit = 50): Promise<CatalogCard[]> {
   if (hasZc0()) {
     try {
-      const items = await fetchAuthHotList(limit);
+      const items = filterHotRawItems(await fetchAuthHotList(limit));
       const cards = items.map(mapAuthHotItem).filter((x): x is CatalogCard => x !== null);
       if (cards.length > 0) {
         cacheSet("zh_hot_cards", JSON.stringify(cards));
@@ -843,7 +1093,7 @@ async function loadHotCards(limit = 50): Promise<CatalogCard[]> {
       // fall through to zero-cookie billboard-er
     }
   }
-  const items = await fetchGuestHotList(limit);
+  const items = filterHotRawItems(await fetchGuestHotList(limit));
   const cards = items.map(mapGuestHotItem).filter((x): x is CatalogCard => x !== null);
   if (cards.length > 0) {
     cacheSet("zh_hot_cards", JSON.stringify(cards));
@@ -891,10 +1141,9 @@ export async function homeFeed(cursor: string): Promise<any> {
   }
 
   if (cur) {
-    const rec = await fetchRecommendFeed(cur, 12);
-    const cards = mapFeedArray(rec.data);
+    const rec = await fetchFilteredRecommendPage(cur, 12);
     return {
-      sections: cards.length ? [{ id: "recommend", title: "为你推荐", cards }] : [],
+      sections: rec.cards.length ? [{ id: "recommend", title: "为你推荐", cards: rec.cards }] : [],
       next_cursor: !rec.isEnd && rec.next ? rec.next : "",
       has_more: !rec.isEnd && Boolean(rec.next),
     };
@@ -949,7 +1198,7 @@ export async function homeFeed(cursor: string): Promise<any> {
   const [hotRes, chipsRes, recRes] = await Promise.allSettled([
     loadHotCards(50),
     fetchHotSearch(),
-    fetchRecommendFeed("", 12),
+    fetchFilteredRecommendPage("", 12),
   ]);
 
   if (
@@ -1005,7 +1254,7 @@ export async function homeFeed(cursor: string): Promise<any> {
   let nextCursor = "";
   let hasMore = false;
   if (recRes.status === "fulfilled") {
-    const recCards = mapFeedArray(recRes.value.data);
+    const recCards = recRes.value.cards;
     if (recCards.length > 0) {
       sections.push({
         id: "recommend",
@@ -1025,6 +1274,14 @@ export async function homeFeed(cursor: string): Promise<any> {
 
 function feedCursorKey(listName: string, page: number): string {
   return "zh_cur_" + listName + "_" + page;
+}
+
+async function collectionPage(colId: string, page: number, limit: number): Promise<any> {
+  const size = Math.min(20, limit);
+  const res = await fetchCollectionItems(colId, (page - 1) * size, size);
+  // Not through the ad filter: the user put these here.
+  const cards = mapRawFeedItems(res.data.map((it: any) => it?.content || it));
+  return { cards, page, has_more: !res.isEnd && res.data.length > 0 };
 }
 
 export async function browseCatalog(q: {
@@ -1140,23 +1397,40 @@ export async function browseCatalog(q: {
     if (isLiveGuest()) throwNeedLogin();
     const qid = list.slice(9).trim();
     if (!qid) return { cards: [], page, has_more: false };
-    const res = await questionAnswersPage(qid, page);
-    for (const item of res.data) {
+    const first = await questionAnswersPage(qid, page);
+    const f1 = filterRawFeedItems(first.data);
+    for (const item of f1.kept) {
       const a = toCachedAnswer(item, qid);
       if (a) cacheSet("zh_ans_" + a.id, JSON.stringify(a));
     }
-    const cards = mapFeedArray(res.data);
-    return { cards, page, has_more: !res.isEnd && cards.length > 0 };
+    let cards = mapRawFeedItems(f1.kept);
+    let next = first.next;
+    let isEnd = first.isEnd;
+
+    if (f1.blocked > 0 && cards.length < ADBLOCK_REFILL_MIN_CARDS && !isEnd && next) {
+      const second = await fetchQuestionAnswers(qid, 10, "default", next);
+      const f2 = filterRawFeedItems(second.data);
+      for (const item of f2.kept) {
+        const a = toCachedAnswer(item, qid);
+        if (a) cacheSet("zh_ans_" + a.id, JSON.stringify(a));
+      }
+      cards = mergeUniqueCards(cards, mapRawFeedItems(f2.kept));
+      next = second.next;
+      isEnd = second.isEnd;
+      const nexts = (questionNext[qid] = questionNext[qid] || {});
+      if (!isEnd && next) {
+        nexts[page + 1] = next;
+      } else {
+        delete nexts[page + 1];
+      }
+    }
+    return { cards, page, has_more: !isEnd && (Boolean(next) || cards.length > 0) };
   }
 
   // 3. Specific collection items ("favlist:<collectionId>")
   if (list.startsWith("favlist:")) {
     if (isLiveGuest()) throwNeedLogin();
-    const colId = list.slice(8).trim();
-    const offset = (page - 1) * limit;
-    const res = await fetchCollectionItems(colId, offset, Math.min(20, limit));
-    const cards = mapFeedArray(res.data.map((it: any) => it?.content || it));
-    return { cards, page, has_more: !res.isEnd && cards.length > 0 };
+    return collectionPage(list.slice(8).trim(), page, limit);
   }
 
   // 3b. Specific column items ("column:<token>" or "list:column:<token>")
@@ -1219,6 +1493,22 @@ export async function browseCatalog(q: {
   // 5. Channel / list dispatch
   const channel = list || str(q?.kind || filters.kind) || "hot";
 
+  if (channel === "me") {
+    const tab = str(filters.tab) || "liked";
+    if (tab === "saved") return browseCatalog({ page, limit, filters: { list: "favlist" } });
+    const me = await requireMe();
+    if (tab === "posts") {
+      const size = Math.min(10, limit);
+      const res = await fetchMemberWorks(me.url_token || me.id, "answers", (page - 1) * size, size);
+      return { cards: mapRawFeedItems(res.data), page, has_more: !res.isEnd && res.data.length > 0 };
+    }
+    const cursor = page > 1 ? host.kvGet(feedCursorKey("me_liked", page)) || "" : "";
+    if (page > 1 && !cursor) return { cards: [], page, has_more: false };
+    const res = await fetchVotedPage(me, cursor);
+    host.kvSet(feedCursorKey("me_liked", page + 1), res.next || null);
+    return { cards: res.cards, page, has_more: Boolean(res.next) };
+  }
+
   if (channel === "hot") {
     const cards = await loadHotCards(50);
     const start = (page - 1) * limit;
@@ -1239,11 +1529,11 @@ export async function browseCatalog(q: {
     }
     try {
       const nextUrl = page > 1 ? host.kvGet(feedCursorKey("recommend", page)) || "" : "";
-      const res = await fetchRecommendFeed(nextUrl, Math.min(12, limit));
+      const res = await fetchFilteredRecommendPage(nextUrl, Math.min(12, limit));
       if (res.next && !res.isEnd) {
         host.kvSet(feedCursorKey("recommend", page + 1), res.next);
       }
-      return { cards: mapFeedArray(res.data), page, has_more: !res.isEnd && Boolean(res.next) };
+      return { cards: res.cards, page, has_more: !res.isEnd && Boolean(res.next) };
     } catch (e) {
       if (e instanceof ZhihuApiError && e.needLogin) {
         return loadGuestRecommend();
@@ -1255,11 +1545,11 @@ export async function browseCatalog(q: {
   if (channel === "follow") {
     if (isLiveGuest()) throwNeedLogin();
     const nextUrl = page > 1 ? host.kvGet(feedCursorKey("follow", page)) || "" : "";
-    const res = await fetchFollowFeed(nextUrl, Math.min(12, limit));
+    const res = await fetchFilteredFollowPage(nextUrl, Math.min(12, limit));
     if (res.next && !res.isEnd) {
       host.kvSet(feedCursorKey("follow", page + 1), res.next);
     }
-    return { cards: mapFeedArray(res.data, true), page, has_more: !res.isEnd && Boolean(res.next) };
+    return { cards: res.cards, page, has_more: !res.isEnd && Boolean(res.next) };
   }
 
   if (channel === "column") {
@@ -1290,9 +1580,7 @@ export async function browseCatalog(q: {
   }
 
   if (channel === "favlist") {
-    if (isLiveGuest()) throwNeedLogin();
-    const me = await fetchMe();
-    if (!me) throw new Error(AUTH_REQUIRED_MSG);
+    const me = await requireMe();
     const offset = (page - 1) * Math.min(20, limit);
     const res = await fetchMemberWorks(me.url_token || me.id, "favlists", offset, Math.min(20, limit));
     const cards: CatalogCard[] = res.data.map((col: any) => ({
@@ -1303,6 +1591,7 @@ export async function browseCatalog(q: {
       remarks: num(col.item_count) > 0 ? num(col.item_count) + " 条内容" : "我的收藏夹",
       description: str(col.description),
     }));
+    for (const card of cards) cacheSet("zh_" + card.id, JSON.stringify(card), true);
     return { cards, page, has_more: !res.isEnd };
   }
 
@@ -1325,12 +1614,17 @@ export async function suggest(prefix: string): Promise<any[]> {
 
 function cacheQuestionAnswers(qid: string, answers: CachedAnswer[]): void {
   cacheSet("zh_qans_" + qid, JSON.stringify(answers), true);
+  cacheSet("zh_qans_rev_" + qid, String(adblockRevision()), true);
   for (const a of answers) {
     cacheSet("zh_ans_" + a.id, JSON.stringify(a));
   }
 }
 
 function loadQuestionAnswers(qid: string): CachedAnswer[] | null {
+  const savedRev = cacheGet("zh_qans_rev_" + qid);
+  if (savedRev && savedRev !== String(adblockRevision())) {
+    return null;
+  }
   const raw = cacheGet("zh_qans_" + qid);
   if (!raw) return null;
   try {
@@ -1376,6 +1670,17 @@ function toCachedAnswer(raw: any, fallbackQid = "", fallbackTitle = ""): CachedA
 // questionNext holds, per question, the paging.next that fetches each page
 // after the first: questionNext[qid][page].
 const questionNext: Record<string, Record<number, string>> = {};
+let questionNextAdblockRev = -1;
+
+function resetQuestionNextIfSettingsChanged(): void {
+  const curRev = adblockRevision();
+  if (questionNextAdblockRev !== curRev) {
+    for (const k of Object.keys(questionNext)) {
+      delete questionNext[k];
+    }
+    questionNextAdblockRev = curRev;
+  }
+}
 
 // questionAnswersPage fetches page (from 1) of a question's answers, 10 to a
 // page, walking from the last page whose next it knows.
@@ -1383,6 +1688,7 @@ async function questionAnswersPage(
   qid: string,
   page: number,
 ): Promise<{ data: any[]; isEnd: boolean; next: string }> {
+  resetQuestionNextIfSettingsChanged();
   const nexts = (questionNext[qid] = questionNext[qid] || {});
   let at = page;
   while (at > 1 && !nexts[at]) at--;
@@ -1402,7 +1708,8 @@ async function fetchAndCacheQuestionAnswers(qid: string, questionTitle = ""): Pr
   for (let page = 1; page <= 3; page++) {
     const res = await questionAnswersPage(qid, page);
     if (!res.data.length) break;
-    for (const item of res.data) {
+    const { kept } = filterRawFeedItems(res.data);
+    for (const item of kept) {
       const a = toCachedAnswer(item, qid, questionTitle);
       if (a && !seen[a.id]) {
         seen[a.id] = true;
@@ -1501,6 +1808,43 @@ function buildGuestQuestionDetail(qid: string): WorkDetail {
   };
 }
 
+function cacheQuestionMeta(qid: string, meta: any): void {
+  if (!qid || !meta || typeof meta !== "object") return;
+  try {
+    cacheSet("zh_qmeta_" + qid, JSON.stringify(meta));
+  } catch {
+    // ignore
+  }
+}
+
+function loadQuestionMeta(qid: string): any | null {
+  if (!qid) return null;
+  const raw = cacheGet("zh_qmeta_" + qid);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function mergeQuestionMeta(primary: any, fallback: any): any {
+  const a = primary && typeof primary === "object" ? primary : {};
+  const b = fallback && typeof fallback === "object" ? fallback : {};
+  const out: any = { ...b, ...a };
+  if (!str(out.title) && str(b.title)) out.title = b.title;
+  if (!str(out.detail) && str(b.detail)) out.detail = b.detail;
+  if (!str(out.excerpt) && str(b.excerpt)) out.excerpt = b.excerpt;
+  if (num(out.answer_count) <= 0 && num(b.answer_count) > 0) out.answer_count = b.answer_count;
+  if (num(out.follower_count) <= 0 && num(b.follower_count) > 0) out.follower_count = b.follower_count;
+  if (num(out.visit_count) <= 0 && num(b.visit_count) > 0) out.visit_count = b.visit_count;
+  if ((!Array.isArray(out.topics) || out.topics.length === 0) && Array.isArray(b.topics) && b.topics.length > 0) {
+    out.topics = b.topics;
+  }
+  return out;
+}
+
 export async function detail(variantId: string): Promise<WorkDetail> {
   if (isLiveGuest()) {
     const p = resolveParsedIdLocal(variantId);
@@ -1508,6 +1852,13 @@ export async function detail(variantId: string): Promise<WorkDetail> {
       return buildGuestQuestionDetail(p.id);
     }
     throwNeedLogin();
+  }
+  if (variantId.startsWith("favlist:")) {
+    const kept = cacheGet("zh_" + variantId);
+    const card: CatalogCard = kept
+      ? JSON.parse(kept)
+      : { id: variantId, work_id: variantId, title: "收藏夹", content_kind: "list" };
+    return { card, description: card.description };
   }
   const p = await resolveParsedId(variantId);
 
@@ -1519,6 +1870,7 @@ export async function detail(variantId: string): Promise<WorkDetail> {
       let metaErr: unknown = null;
       try {
         meta = await fetchQuestionMeta(p.id);
+        if (meta) cacheQuestionMeta(p.id, meta);
       } catch (e) {
         metaErr = e;
       }
@@ -1530,7 +1882,13 @@ export async function detail(variantId: string): Promise<WorkDetail> {
       }
       const hot = loadHotItem(p.id);
       const title = stripHtml(str(meta?.title)) || answers[0]?.questionTitle || hot?.title || "知乎问题";
-      const desc = stripHtml(str(meta?.detail || meta?.excerpt)) || hot?.excerpt || "";
+      const parsedDetail = htmlToChapter(str(meta?.detail || ""));
+      const qImages: GalleryImage[] = parsedDetail.images.map((im) => ({ url: im.url }));
+      const detailText = parsedDetail.paragraphs
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .join("\n");
+      const desc = detailText || stripHtml(str(meta?.detail || meta?.excerpt)) || hot?.excerpt || "";
       const total = Math.max(num(meta?.answer_count), answers.length);
       const loaded = answers.length;
       const topics: string[] = Array.isArray(meta?.topics)
@@ -1551,14 +1909,19 @@ export async function detail(variantId: string): Promise<WorkDetail> {
           work_id: "question:" + p.id,
           title,
           content_kind: "question",
-          poster_url: hot?.image || "",
+          poster_url: hot?.image || (qImages[0]?.url ?? ""),
+          media: qImages.length > 0 ? qImages : undefined,
           remarks: total > 0 ? total + " 个回答" : "知乎问答",
           description: desc,
           genres: topics.length > 0 ? topics : undefined,
           score: commentCount > 0 ? String(commentCount) : undefined,
           playable: false,
         },
+        images: qImages.length > 0 ? qImages : undefined,
         description: desc,
+        question_desc: desc || undefined,
+        question_images: qImages.length > 0 ? qImages : undefined,
+        follower_count: followerCount > 0 ? followerCount : undefined,
         current_episode_count: loaded || total || 1,
         total_episode_count: total || 1,
         episode_progress_text: progressText,
@@ -1578,14 +1941,57 @@ export async function detail(variantId: string): Promise<WorkDetail> {
     const ans = toCachedAnswer(raw);
     if (!ans) throw new Error("回答数据解析失败");
     cacheSet("zh_ans_" + ans.id, JSON.stringify(ans));
+
+    let qMeta: any = raw?.question && typeof raw.question === "object" ? { ...raw.question } : {};
+    if (ans.qid) {
+      const cachedMeta = loadQuestionMeta(ans.qid);
+      if (cachedMeta) {
+        qMeta = mergeQuestionMeta(qMeta, cachedMeta);
+      }
+      const needsMeta =
+        num(qMeta?.answer_count) <= 0 ||
+        (!str(qMeta?.detail) && !str(qMeta?.excerpt));
+      if (needsMeta) {
+        try {
+          const fetchedMeta = await fetchQuestionMeta(ans.qid);
+          if (fetchedMeta && typeof fetchedMeta === "object") {
+            cacheQuestionMeta(ans.qid, fetchedMeta);
+            qMeta = mergeQuestionMeta(qMeta, fetchedMeta);
+          }
+        } catch {
+          // Keep inline answer question fields if question metadata cannot be fetched.
+        }
+      }
+    }
+    const hot = ans.qid ? loadHotItem(ans.qid) : null;
+    const parsedQDetail = htmlToChapter(str(qMeta?.detail || ""));
+    const qImages: GalleryImage[] = parsedQDetail.images.map((im) => ({ url: im.url }));
+    const qDetailText = parsedQDetail.paragraphs
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .join("\n");
+    const questionDesc =
+      qDetailText || stripHtml(str(qMeta?.detail || qMeta?.excerpt)) || hot?.excerpt || "";
+    const answerCount = Math.max(num(qMeta?.answer_count), hot?.answerCount || 0);
+    const followerCount = num(qMeta?.follower_count);
+    const visitCount = num(qMeta?.visit_count);
+    const topics: string[] = Array.isArray(qMeta?.topics)
+      ? qMeta.topics.map((tp: any) => stripHtml(str(tp?.name))).filter(Boolean)
+      : [];
+    const progressText =
+      followerCount > 0 || visitCount > 0
+        ? "关注者 " + fmtCommaInt(followerCount) + " · 被浏览 " + fmtCommaInt(visitCount)
+        : undefined;
+
     const card: CatalogCard = {
       id: "answer:" + ans.id,
-      work_id: "answer:" + ans.id,
-      title: ans.questionTitle || "知乎回答",
+      work_id: ans.qid ? "question:" + ans.qid : "answer:" + ans.id,
+      title: ans.questionTitle || stripHtml(str(qMeta?.title)) || hot?.title || "知乎回答",
       content_kind: "answer",
       poster_url: normalizeUrl(str(raw.thumbnail || ans.authorAvatar)),
       remarks: ans.authorName + (ans.voteupCount > 0 ? " · " + fmtCount(ans.voteupCount) + " 赞同" : ""),
       description: ans.excerpt,
+      genres: topics.length > 0 ? topics : undefined,
       actors: [ans.authorName],
       directors: ans.authorHeadline ? [ans.authorHeadline] : undefined,
       avatar_url: ans.authorAvatar || undefined,
@@ -1596,8 +2002,12 @@ export async function detail(variantId: string): Promise<WorkDetail> {
     return {
       card,
       description: ans.excerpt,
+      question_desc: questionDesc || undefined,
+      question_images: qImages.length > 0 ? qImages : undefined,
+      follower_count: followerCount > 0 ? followerCount : undefined,
       current_episode_count: 1,
-      total_episode_count: 1,
+      total_episode_count: answerCount > 0 ? answerCount : 1,
+      episode_progress_text: progressText,
       social: {
         author_id: ans.authorToken || str(raw?.author?.id) || undefined,
         author_name: ans.authorName,
@@ -1605,8 +2015,11 @@ export async function detail(variantId: string): Promise<WorkDetail> {
         author_token: ans.authorToken || undefined,
         time_text: fmtTime(ans.createdTime),
         likes: ans.voteupCount,
+        collects: num(raw?.favlists_count || raw?.favorite_count || raw?.collect_count) || undefined,
         comments: ans.commentCount,
         liked: num(raw?.relationship?.voting) === 1,
+        collected: raw?.relationship?.is_favorited === true || undefined,
+        following: raw?.author?.is_following === true || undefined,
       },
     };
   }
@@ -1649,7 +2062,10 @@ export async function detail(variantId: string): Promise<WorkDetail> {
         author_token: authorToken || undefined,
         time_text: fmtTime(num(art.updated || art.created)),
         likes: votes,
+        collects: num(art?.favlists_count || art?.favorite_count || art?.collect_count) || undefined,
         comments: num(art.comment_count),
+        collected: art?.relationship?.is_favorited === true || undefined,
+        following: author?.is_following === true || undefined,
       },
     };
   }
@@ -1717,8 +2133,21 @@ export async function detail(variantId: string): Promise<WorkDetail> {
   }
 
   if (p.kind === "pin") {
-    const pin = await fetchPinDetail(p.id);
-    cacheSet("zh_pin_" + p.id, JSON.stringify(pin));
+    let pin: any = null;
+    try {
+      pin = await fetchPinDetail(p.id);
+      cacheSet("zh_pin_" + p.id, JSON.stringify(pin));
+    } catch (e) {
+      const cached = cacheGet("zh_pin_" + p.id);
+      if (cached) {
+        try {
+          pin = JSON.parse(cached);
+        } catch {
+          pin = null;
+        }
+      }
+      if (!pin) throw e;
+    }
     const info = pinMediaInfo(pin);
     const author = pin.author || {};
     const authorName = str(author.name) || "知乎用户";
@@ -1734,6 +2163,7 @@ export async function detail(variantId: string): Promise<WorkDetail> {
         title,
         content_kind: info.kind,
         poster_url: info.poster || authorAvatar,
+        media: info.images.length > 0 ? info.images : undefined,
         remarks: [authorName, info.kind === "gallery" ? info.images.length + " 图" : "圈子"].filter(Boolean).join(" · "),
         description: info.text,
         actors: [authorName],
@@ -1765,6 +2195,22 @@ export async function detail(variantId: string): Promise<WorkDetail> {
 
 // ---------- Episodes / Reader TOC ----------
 
+// favlistEpisodes is a 收藏夹 as something to read, its first 60 items the
+// chapters: phones and TV open every card as a work, and have no page for a
+// list (the desktop has one, browseCatalog's "favlist:<id>").
+async function favlistEpisodes(favlist: string): Promise<EpisodeItem[]> {
+  const out: EpisodeItem[] = [];
+  for (let page = 1; page <= 3; page++) {
+    const res = await collectionPage(favlist.slice(8), page, 20);
+    for (const c of res.cards) {
+      out.push({ id: c.id, number: out.length + 1, title: c.title, token: c.id });
+    }
+    if (!res.has_more) break;
+  }
+  cacheSet("zh_eps_" + favlist, JSON.stringify(out));
+  return out;
+}
+
 async function buildEpisodesList(variantId: string): Promise<EpisodeItem[]> {
   if (isLiveGuest()) {
     const p = resolveParsedIdLocal(variantId);
@@ -1780,6 +2226,7 @@ async function buildEpisodesList(variantId: string): Promise<EpisodeItem[]> {
     }
     throwNeedLogin();
   }
+  if (variantId.startsWith("favlist:")) return favlistEpisodes(variantId);
   const p = await resolveParsedId(variantId);
 
   if (p.kind === "question") {
@@ -1902,6 +2349,21 @@ function buildAnswerChapter(ans: CachedAnswer): {
 }
 
 export async function readChapter(bookId: string, itemId: string): Promise<any> {
+  if (bookId.startsWith("favlist:") && !isLiveGuest()) {
+    const kept = cacheGet("zh_eps_" + bookId);
+    const eps: EpisodeItem[] = kept ? JSON.parse(kept) : await favlistEpisodes(bookId);
+    if (!eps.length) throw new Error("这个收藏夹里还没有内容");
+    const index = Math.max(0, eps.findIndex((e) => e.id === itemId));
+    return {
+      ...(await readChapter(eps[index].id, "")),
+      book_id: bookId,
+      item_id: eps[index].id,
+      index,
+      total: eps.length,
+      prev_id: eps[index - 1]?.id,
+      next_id: eps[index + 1]?.id,
+    };
+  }
   const p = isLiveGuest() ? resolveParsedIdLocal(bookId) : await resolveParsedId(bookId);
   if (isLiveGuest() && p.kind !== "question") {
     throwNeedLogin();
@@ -2302,31 +2764,108 @@ async function resolveCommentTarget(
   throw new Error("暂不支持该类型的评论: " + workId);
 }
 
-function extractCommentMedia(rawHtml: string): { html: string; images: string[] } {
+function readTagAttr(tag: string, name: string): string {
+  const re = new RegExp(
+    "(?:^|\\s)" + name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s\"'=<>`]+))",
+    "i",
+  );
+  const m = re.exec(tag);
+  return m ? (m[1] ?? m[2] ?? m[3] ?? "").trim() : "";
+}
+
+function isDirectZhihuImageUrl(u: string): boolean {
+  if (!u) return false;
+  return (
+    /\.(?:jpe?g|png|webp|gif)(?:[?#]|$)/i.test(u) ||
+    /\/\/[^/]*zhimg\.com\/v2-/i.test(u)
+  );
+}
+
+function extractCommentMedia(rawHtml: string, rawComment?: any): { html: string; images: string[] } {
   const images: string[] = [];
   const seen: Record<string, boolean> = {};
-  const cleaned = rawHtml.replace(
-    /<a\b([^>]*)>[\s\S]*?<\/a>/gi,
-    (full: string, attrs: string) => {
-      const clsMatch = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
-      const cls = (clsMatch && (clsMatch[1] || clsMatch[2])) || "";
-      if (!/comment_img|comment_sticker/i.test(cls)) {
+  const addImg = (candidate: string): boolean => {
+    const u = normalizeUrl(candidate);
+    if (!u || !/^https?:\/\//i.test(u)) return false;
+    if (!seen[u]) {
+      seen[u] = true;
+      images.push(u);
+    }
+    return true;
+  };
+
+  const pickImgTagUrl = (imgTag: string): string => {
+    const attrs = ["data-original", "data-actualsrc", "data-lazy-src", "data-src", "src"];
+    for (const a of attrs) {
+      const v = normalizeUrl(readTagAttr(imgTag, a));
+      if (v && /^https?:\/\//i.test(v)) return v;
+    }
+    return "";
+  };
+
+  let cleaned = rawHtml.replace(
+    /<a\b([^>]*)>([\s\S]*?)<\/a>/gi,
+    (full: string, attrs: string, inner: string) => {
+      const cls = readTagAttr(attrs, "class");
+      const href = normalizeUrl(readTagAttr(attrs, "href"));
+      const orig = normalizeUrl(readTagAttr(attrs, "data-original"));
+      const innerImg = /<img\b[^>]*>/i.exec(inner);
+      const innerUrl = innerImg ? pickImgTagUrl(innerImg[0]) : "";
+      const labelText = stripHtml(inner);
+      const isMediaLabel =
+        !labelText ||
+        /^\[?(?:查看图片|图片|表情|动画表情)\]?$/.test(labelText);
+      const isMediaAnchor =
+        /comment_img|comment_sticker/i.test(cls) ||
+        Boolean(innerUrl) ||
+        (isMediaLabel && isDirectZhihuImageUrl(orig || href));
+      if (!isMediaAnchor) {
         return full;
       }
-      const hrefMatch = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
-      const origMatch = /\bdata-original\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
-      const rawUrl =
-        (hrefMatch && (hrefMatch[1] || hrefMatch[2])) ||
-        (origMatch && (origMatch[1] || origMatch[2])) ||
-        "";
-      const u = normalizeUrl(rawUrl);
-      if (u && !seen[u]) {
-        seen[u] = true;
-        images.push(u);
-      }
+      addImg(innerUrl || orig || href);
       return "";
     },
   );
+
+  cleaned = cleaned.replace(/<img\b[^>]*>/gi, (imgTag: string) => {
+    const u = pickImgTagUrl(imgTag);
+    if (u) {
+      addImg(u);
+      return "";
+    }
+    return "";
+  });
+
+  if (rawComment && typeof rawComment === "object") {
+    const extras = [
+      rawComment.content_picture,
+      rawComment.picture,
+      rawComment.sticker,
+      ...(Array.isArray(rawComment.images) ? rawComment.images : []),
+      ...(Array.isArray(rawComment.pictures) ? rawComment.pictures : []),
+    ];
+    for (const ex of extras) {
+      if (!ex) continue;
+      if (typeof ex === "string") {
+        addImg(ex);
+      } else if (typeof ex === "object") {
+        addImg(
+          str(
+            ex.original_url ||
+              ex.watermark_url ||
+              ex.image_url ||
+              ex.url ||
+              ex.thumbnail,
+          ),
+        );
+      }
+    }
+  }
+
+  if (images.length > 0) {
+    cleaned = cleaned.replace(/\[(?:查看图片|图片)\]/g, "");
+  }
+
   return { html: cleaned, images };
 }
 
@@ -2343,7 +2882,7 @@ function mapZhihuComment(c: any): CommentItem | null {
       break;
     }
   }
-  const media = extractCommentMedia(str(c.content));
+  const media = extractCommentMedia(str(c.content), c);
   const out: CommentItem = {
     id,
     author: str(author.name) || "知乎用户",
@@ -2637,6 +3176,20 @@ export async function qrStart(): Promise<any> {
 
 export async function qrPoll(sessionId: string): Promise<any> {
   return apiQrPoll(sessionId);
+}
+
+// ---------- Declarative Settings (CapSettings) ----------
+
+export function settingsSchema(): any {
+  return zhihuSettingsSchema();
+}
+
+export function callAction(actionId: string, payload?: Record<string, string>): any {
+  const res = zhihuCallAction(actionId, payload);
+  if (res && res.reload) {
+    resetQuestionNextIfSettingsChanged();
+  }
+  return res;
 }
 
 // Test exports for direct unit verification
