@@ -164,7 +164,7 @@
       "name": "MyReddit",
       "label": "Reddit",
       "labelEn": "Reddit",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": "MyDouyin Official",
       "description": "Reddit 社区信息流与讨论：首页推荐、全站热门、分类与自选 Subreddit、多图图集、v.redd.it 音视频播放、跨站转发、外链卡片、多级嵌套评论排序与投票收藏互动，支持 Cookie 导入与可选 OAuth Token",
       "descriptionEn": "Reddit feeds and discussions: Home, Popular, Explore and pinned Subreddits, full image galleries, v.redd.it HLS/MP4 videos, crossposts, link cards, nested comment trees with sorting, voting/saving/commenting, Cookie import and optional OAuth Bearer token",
@@ -199,8 +199,8 @@
         "OAuth"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/reddit/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/reddit-0.1.1.mdp",
-      "sha256": "ae38d2ee06d0f6177c932ab3a6a520c11ab7e7df2e9d8575ca61ccd0c03c9696",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/reddit-0.1.2.mdp",
+      "sha256": "0906020b4c9460a08ba70c247ffc5bb4be287f196e9a048151e5c1b3a777c754",
       "official": true
     },
     {
