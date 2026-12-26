@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="64 64 896 896" width="1024" height="1024">
+  <defs>
+    <clipPath id="sqClip">
+      <rect x="64" y="64" width="896" height="896" rx="206" />
+    </clipPath>
+
+    <!-- Unified MyDouyin cool porcelain silver-white squircle base -->
+    <linearGradient id="bgGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#D7E0EC" />
+      <stop offset="42%" stop-color="#EEF2F8" />
+      <stop offset="100%" stop-color="#DCE4F0" />
+    </linearGradient>
+
+    <linearGradient id="sqRim" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.55" />
+    </linearGradient>
+
+    <!-- Elevated sculptural pure-white porcelain cushion -->
+    <linearGradient id="porcelain" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="74%" stop-color="#FCFDFE" />
+      <stop offset="100%" stop-color="#F1F5FB" />
+    </linearGradient>
+
+    <!-- Sculpted deep obsidian orbital ring & satellite accent -->
+    <linearGradient id="obsidian" gradientUnits="userSpaceOnUse" x1="276" y1="360" x2="748" y2="680">
+      <stop offset="0%" stop-color="#354361" />
+      <stop offset="54%" stop-color="#161D2E" />
+      <stop offset="100%" stop-color="#070A12" />
+    </linearGradient>
+
+    <linearGradient id="obsidianBack" gradientUnits="userSpaceOnUse" x1="276" y1="360" x2="748" y2="640">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="55%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+
+    <!-- Signature Xiaoyuzhou sky-blue cosmos planet gradient -->
+    <linearGradient id="xyzBlue" gradientUnits="userSpaceOnUse" x1="376" y1="372" x2="648" y2="660">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="52%" stop-color="#27B5E8" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+
+    <linearGradient id="xyzGlint" gradientUnits="userSpaceOnUse" x1="388" y1="382" x2="508" y2="496">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.46" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <filter id="cushionShadow" filterUnits="userSpaceOnUse" x="64" y="64" width="896" height="896">
+      <feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#0F172A" flood-opacity="0.16" />
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+
+    <filter id="planetShadow" filterUnits="userSpaceOnUse" x="64" y="64" width="896" height="896">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0284C7" flood-opacity="0.28" />
+    </filter>
+
+    <filter id="obsShadow" filterUnits="userSpaceOnUse" x="64" y="64" width="896" height="896">
+      <feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.22" />
+    </filter>
+  </defs>
+
+  <g clip-path="url(#sqClip)">
+    <rect x="64" y="64" width="896" height="896" fill="url(#bgGrad)" />
+
+    <!-- Elevated sculptural pure-white porcelain cushion -->
+    <g filter="url(#cushionShadow)">
+      <rect x="198" y="198" width="628" height="628" rx="154" fill="url(#porcelain)" stroke="#FFFFFF" stroke-width="3" />
+    </g>
+
+    <!-- Back half of tilted (-24 deg) sculpted obsidian orbital ring -->
+    <path
+      d="M 287.3 616.1 A 246 76 -24 0 1 736.7 415.9"
+      fill="none"
+      stroke="url(#obsidianBack)"
+      stroke-width="32"
+      stroke-linecap="round"
+    />
+
+    <!-- Luminous Xiaoyuzhou sky-blue cosmos sphere -->
+    <g filter="url(#planetShadow)">
+      <circle cx="512" cy="516" r="146" fill="url(#xyzBlue)" />
+    </g>
+
+    <!-- Soft upper-left specular sheen on cosmos sphere -->
+    <ellipse cx="458" cy="444" rx="58" ry="38" fill="url(#xyzGlint)" />
+
+    <!-- Front half of tilted (-24 deg) sculpted obsidian orbital ring sweeping across planet -->
+    <g filter="url(#obsShadow)">
+      <path
+        d="M 736.7 415.9 A 246 76 -24 0 1 287.3 616.1"
+        fill="none"
+        stroke="url(#obsidian)"
+        stroke-width="34"
+        stroke-linecap="round"
+      />
+    </g>
+
+    <!-- Crisp 4-point star glint (top-left) -->
+    <g filter="url(#planetShadow)">
+      <path
+        d="M 336 312 Q 336 350 374 350 Q 336 350 336 388 Q 336 350 298 350 Q 336 350 336 312 Z"
+        fill="url(#xyzBlue)"
+      />
+    </g>
+
+    <!-- Sculpted obsidian orbital satellite / audio dot (bottom-right) -->
+    <g filter="url(#obsShadow)">
+      <circle cx="690" cy="662" r="24" fill="url(#obsidian)" />
+    </g>
+  </g>
+
+  <rect x="66.5" y="66.5" width="891" height="891" rx="203.5" fill="none" stroke="url(#sqRim)" stroke-width="5" />
+</svg>

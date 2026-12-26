@@ -333,6 +333,52 @@
       "official": true
     },
     {
+      "id": "xiaoyuzhou",
+      "name": "MyXiaoyuzhou",
+      "label": "小宇宙",
+      "labelEn": "Xiaoyuzhou",
+      "version": "0.1.0",
+      "author": "MyDouyin Official",
+      "description": "小宇宙播客客户端：发现推荐、编辑精选、最热/锋芒/新星榜、19 个播客分类、订阅更新与我的订阅、单集与播客搜索、shownotes 与 AI 摘要、评论互动、云端播放进度同步，支持扫码/网页/Cookie 登录与未登录直开分享链接",
+      "descriptionEn": "Xiaoyuzhou podcast client: discovery feeds, editor picks, Top Charts, 19 categories, subscription inbox and library, podcast & episode search, shownotes & AI summaries, comments, interactions, cloud playback sync, QR/Web/Cookie sign-in, and guest share-link playback",
+      "group": "read_listen",
+      "accentColor": "#27B5E8",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "suggest",
+        "audio",
+        "comments",
+        "comment_post",
+        "interact",
+        "play_progress",
+        "qr_login",
+        "cookie_auth"
+      ],
+      "tags": [
+        "官方精选",
+        "小宇宙",
+        "播客",
+        "扫码登录",
+        "进度同步",
+        "评论互动"
+      ],
+      "tagsEn": [
+        "Official",
+        "Xiaoyuzhou",
+        "Podcasts",
+        "QR Login",
+        "Progress Sync",
+        "Comments"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/xiaoyuzhou/icon.png",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/xiaoyuzhou-0.1.0.mdp",
+      "sha256": "b69aaf6274b9d3a83ab0f26323b8ba67260deac24eeebdc24e99802820ec6b90",
+      "official": true
+    },
+    {
       "id": "zhihu",
       "name": "MyZhihu",
       "label": "知乎",

@@ -1,0 +1,189 @@
+{
+  "id": "xiaoyuzhou",
+  "version": "0.1.0",
+  "apiVersion": 2,
+  "name": "MyXiaoyuzhou",
+  "label": "小宇宙",
+  "aliases": [
+    "xyz",
+    "xiaoyuzhou",
+    "cosmos",
+    "myxiaoyuzhou",
+    "小宇宙",
+    "播客"
+  ],
+  "group": "read_listen",
+  "accentColor": "#27B5E8",
+  "cardAspect": "1:1",
+  "homePreload": true,
+  "entry": "plugin.ts",
+  "icon": "icon.svg",
+  "iconPng": "icon.png",
+  "searchHint": "搜索小宇宙播客或单集，或粘贴 xiaoyuzhoufm.com 链接直开…",
+  "network": {
+    "baseUrl": "https://api.xiaoyuzhoufm.com",
+    "loginUrl": "https://accounts.xiaoyuzhoufm.com/login?clientId=xyz-web",
+    "proxyPolicy": "direct",
+    "allowedHosts": [
+      "api.xiaoyuzhoufm.com",
+      "web-api.xiaoyuzhoufm.com",
+      "www.xiaoyuzhoufm.com",
+      "accounts.xiaoyuzhoufm.com",
+      "*.xiaoyuzhoufm.com",
+      "*.xyzcdn.net"
+    ]
+  },
+  "auth": {
+    "loginUrl": "https://accounts.xiaoyuzhoufm.com/login?clientId=xyz-web",
+    "cookieDomains": [
+      "xiaoyuzhoufm.com"
+    ],
+    "clearCookies": [
+      "x-jike-access-token",
+      "x-jike-refresh-token"
+    ]
+  },
+  "capabilities": [
+    "home",
+    "catalog",
+    "detail",
+    "search",
+    "suggest",
+    "audio",
+    "comments",
+    "comment_post",
+    "interact",
+    "play_progress",
+    "qr_login",
+    "cookie_auth"
+  ],
+  "channels": [
+    {
+      "id": "home",
+      "title": "发现",
+      "kind": "shelves"
+    },
+    {
+      "id": "inbox",
+      "title": "订阅更新",
+      "kind": "grid"
+    },
+    {
+      "id": "subscriptions",
+      "title": "我的订阅",
+      "kind": "grid",
+      "filters": [
+        {
+          "key": "sort",
+          "label": "排序",
+          "options": [
+            { "value": "latestEpisodePubDate", "label": "最近更新" },
+            { "value": "smartSorting", "label": "智能排序" },
+            { "value": "subscribedAt", "label": "订阅时间" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toplist",
+      "title": "排行榜",
+      "kind": "grid",
+      "filters": [
+        {
+          "key": "category",
+          "label": "榜单",
+          "options": [
+            { "value": "HOT_EPISODES_IN_24_HOURS", "label": "最热榜" },
+            { "value": "SKYROCKET_EPISODES", "label": "锋芒榜" },
+            { "value": "NEW_STAR_EPISODES", "label": "新星榜" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "category",
+      "title": "分类",
+      "kind": "grid",
+      "filters": [
+        {
+          "key": "category",
+          "label": "分类",
+          "options": [
+            { "value": "63c76a8924b1622727bd321b", "label": "商业" },
+            { "value": "63c76a8924b1622727bd3225", "label": "自我成长" },
+            { "value": "63c76a8924b1622727bd3219", "label": "社会" },
+            { "value": "63c76a8924b1622727bd3223", "label": "故事奇谈" },
+            { "value": "6660322b434101483a5f017d", "label": "人文" },
+            { "value": "63c76a8924b1622727bd321c", "label": "科技" },
+            { "value": "63c76a8924b1622727bd3218", "label": "阅读" },
+            { "value": "63c76a8924b1622727bd3222", "label": "趣味闲谈" },
+            { "value": "63c76a8924b1622727bd3229", "label": "医疗健康" },
+            { "value": "63c76a8924b1622727bd321e", "label": "影视娱乐" },
+            { "value": "63c76a8924b1622727bd3227", "label": "文旅" },
+            { "value": "63c76a8924b1622727bd3221", "label": "治愈陪伴" },
+            { "value": "63c76a8924b1622727bd3226", "label": "职业探索" },
+            { "value": "63c76a8924b1622727bd3228", "label": "饮食" },
+            { "value": "63c76a8924b1622727bd321a", "label": "艺术" },
+            { "value": "63c76a8924b1622727bd3220", "label": "体育运动" },
+            { "value": "65f92b572fced1d0a3444df3", "label": "兴趣生活" },
+            { "value": "63c76a8924b1622727bd321d", "label": "音乐" },
+            { "value": "63c76a8924b1622727bd321f", "label": "动漫游戏" }
+          ]
+        },
+        {
+          "key": "tab",
+          "label": "内容",
+          "options": [
+            { "value": "EPISODE", "label": "单集推荐" },
+            { "value": "ALL", "label": "全部播客" },
+            { "value": "HOT", "label": "近期热门播客" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "title": "听过与收藏",
+      "kind": "grid",
+      "filters": [
+        {
+          "key": "tab",
+          "label": "栏目",
+          "options": [
+            { "value": "played", "label": "最近收听" },
+            { "value": "favorite", "label": "我的收藏" }
+          ]
+        }
+      ]
+    }
+  ],
+  "catalogFilters": [
+    {
+      "key": "type",
+      "label": "类型",
+      "options": [
+        { "value": "ALL", "label": "全部" },
+        { "value": "EPISODE", "label": "单集" },
+        { "value": "PODCAST", "label": "播客" }
+      ]
+    }
+  ],
+  "open": {
+    "urlHosts": [
+      "xiaoyuzhoufm.com",
+      "www.xiaoyuzhoufm.com",
+      "m.xiaoyuzhoufm.com"
+    ],
+    "idPattern": "(?:episode|podcast)/([0-9a-fA-F]{24})|\\b([0-9a-fA-F]{24})\\b",
+    "idQueryParams": [
+      "eid",
+      "pid",
+      "id"
+    ],
+    "searchQueryParams": [
+      "q",
+      "query",
+      "keyword"
+    ]
+  }
+}

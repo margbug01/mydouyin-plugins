@@ -26,6 +26,7 @@ mydouyin plugin install https://github.com/margbug01/mydouyin-plugins/tree/main/
 - `radio` (**MyRadio / 网络电台**): Global live internet radio directory powered by [Radio Browser](https://www.radio-browser.info/), with Chinese, music, news, and country channels plus live audio streaming.
 - `reddit` (**MyReddit**): Reddit Home, Popular, and community feeds with image galleries, v.redd.it videos, crossposts, nested comments, voting, saving, and Web/Cookie sign-in.
 - `twitter` (**MyTwitter / 推特**): X (Twitter) posts and video timeline with guest trending and topics, built-in WebView and Cookie sign-in, For You, Following, Bookmarks, Profile, verified badges, Grok auto-translation, retweets, articles, and replies.
+- `xiaoyuzhou` (**MyXiaoyuzhou / 小宇宙**): Xiaoyuzhou podcast client with discovery feeds, editor picks, Top Charts, 19 categories, subscription inbox and library, podcast & episode search, shownotes & AI summaries, comments, interactions, cloud playback sync, QR/Web/Cookie sign-in, and guest share-link playback.
 - `zhihu` (**MyZhihu / 知乎**): Zhihu Q&A, Hot List, Zhuanlan articles, Pin photo galleries, and ZVideos, including guest hot list, multi-answer reader with HD images, MP4 playback, comments, stickers, interactions, and QR or Cookie sign-in.
 
 ## Repository layout
