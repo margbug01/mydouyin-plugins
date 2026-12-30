@@ -7,7 +7,7 @@ export type HostPlatform = "desktop" | "android" | "android_tv" | "ios" | "web";
 /** host.supports() 认识的能力，各端支持情况见 compat-matrix.json。 */
 export type HostFeature = "player.v2" | "work.related.v1" | "media_transform.v1" | "poster_transform.v1" | "to_simplified.v1" | "chapter_markdown.v1" | "episode_locked.v1" | "chapter_notes.v1" | "auth.web_sign.v1" | "network.user_agent.v1" | "home_preload.v1" | "ui_slots.v1" | "kit.v1" | "media.h5e";
 
-export type PluginCapability = "reader" | "qr_login" | "comments" | "comment_post" | "interact" | "chapter_notes" | "settings" | "comic" | "home" | "catalog" | "search" | "detail" | "short_drama" | "calendar" | "suggest" | "danmaku" | "ai_search" | "play_progress" | "cookie_auth" | "web_login" | "audio" | "comic_sources";
+export type PluginCapability = "reader" | "qr_login" | "comments" | "comment_post" | "interact" | "chapter_notes" | "settings" | "comic" | "transcript" | "home" | "catalog" | "search" | "detail" | "short_drama" | "calendar" | "suggest" | "danmaku" | "ai_search" | "play_progress" | "cookie_auth" | "web_login" | "audio" | "comic_sources";
 
 export type InteractAction = "like" | "collect" | "follow" | "repost" | "watched";
 
@@ -939,7 +939,10 @@ export interface PluginHooks {
   resolveLine?(ticket: string): Awaitable<LineOption>;
   /** 返回可以直接播放的地址。 */
   resolvePlayable?(episodeToken: string, preferredProviderId: string): Awaitable<ResolvedStream>;
-  /** 播客或音频节目的文字稿。 */
+  /**
+   * 播客或音频节目的文字稿。
+   * 需要在 capabilities 声明 transcript。
+   */
   transcript?(episodeToken: string): Awaitable<Transcript>;
   /**
    * 弹幕。可以多次调用 emitBatch 先送出一部分；最后返回空数组时，以送出的为准。

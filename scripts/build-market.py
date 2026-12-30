@@ -36,8 +36,6 @@ def read_json(path: Path) -> dict:
 
 
 SCHEMA_TYPES = {"object": dict, "array": list, "string": str, "boolean": bool, "integer": int, "number": (int, float)}
-# MyDouyin acts on these capabilities, but its schema generator leaves them out.
-UNLISTED_CAPABILITIES = ["transcript"]
 SCHEMA_NOTES = {"$schema", "$id", "$defs", "$comment", "title", "description"}
 
 
@@ -239,7 +237,6 @@ def build_all(repo_root: Path, base_url: str, out_dir: Path, index_path: Path, c
 		fail("no plugins found under plugins/")
 
 	schema = read_json(repo_root / "sdk" / "manifest.schema.json")
-	schema["properties"]["capabilities"]["items"]["enum"] += UNLISTED_CAPABILITIES
 	expected_archives: dict[str, bytes] = {}
 	market_items: list[dict] = []
 

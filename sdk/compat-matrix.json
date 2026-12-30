@@ -145,7 +145,7 @@
     },
     {
       "name": "kit.v1",
-      "since": "0.3.45",
+      "since": "0.3.46",
       "platforms": [
         "desktop",
         "android",

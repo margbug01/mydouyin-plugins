@@ -358,7 +358,7 @@ async function liveLines(authorId: string, preferredProviderID: string): Promise
   const lines = parseLiveRepresentations(response).map(liveLineFor);
   const preferred = (preferredProviderID || "").trim().toLowerCase();
   const chosen = lines.find((line) =>
-    [line.provider_id, line.id, line.quality, line.label].some((value) => value!.toLowerCase() === preferred)
+    [line.provider_id, line.id, line.quality, line.label].some((value) => (value || "").toLowerCase() === preferred)
   ) || lines[0];
   return { chosen, lines };
 }
