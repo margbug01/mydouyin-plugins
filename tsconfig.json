@@ -11,6 +11,7 @@
     "isolatedModules": true
   },
   "include": [
+    "sdk/**/*.d.ts",
     "types/**/*.d.ts",
     "plugins/**/*.ts"
   ]

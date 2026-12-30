@@ -1,0 +1,9 @@
+{
+  "labelEn": "AcFun",
+  "author": "MyDouyin Official",
+  "description": "AcFun 视频、分区、排行榜与直播，支持多清晰度 HLS/FLV 播放、弹幕、评论、搜索和 ac/直播链接直达",
+  "descriptionEn": "AcFun videos, categories, rankings and live rooms with multi-quality HLS/FLV playback, danmaku, comments, search and direct video/live links",
+  "tags": ["官方精选", "AcFun", "A站", "视频", "直播", "弹幕", "评论"],
+  "tagsEn": ["Official", "AcFun", "A-Site", "Video", "Live", "Danmaku", "Comments"],
+  "official": true
+}

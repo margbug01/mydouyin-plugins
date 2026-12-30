@@ -1,11 +1,54 @@
 {
   "plugins": [
     {
+      "id": "acfun",
+      "name": "MyAcFun",
+      "label": "AcFun",
+      "labelEn": "AcFun",
+      "version": "0.1.5",
+      "author": "MyDouyin Official",
+      "description": "AcFun 视频、分区、排行榜与直播，支持多清晰度 HLS/FLV 播放、弹幕、评论、搜索和 ac/直播链接直达",
+      "descriptionEn": "AcFun videos, categories, rankings and live rooms with multi-quality HLS/FLV playback, danmaku, comments, search and direct video/live links",
+      "group": "video_community",
+      "accentColor": "#FD4C5D",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "suggest",
+        "danmaku",
+        "comments"
+      ],
+      "tags": [
+        "官方精选",
+        "AcFun",
+        "A站",
+        "视频",
+        "直播",
+        "弹幕",
+        "评论"
+      ],
+      "tagsEn": [
+        "Official",
+        "AcFun",
+        "A-Site",
+        "Video",
+        "Live",
+        "Danmaku",
+        "Comments"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/acfun/icon.png",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/acfun-0.1.5.mdp",
+      "sha256": "466cfb7492d0e44030c075c768c4fc8fdbd327a75b22c621188d913f784709b3",
+      "official": true
+    },
+    {
       "id": "cctv",
-      "name": "MyCCTV",
-      "label": "央视直播",
+      "name": "MyTVLive",
+      "label": "电视直播",
       "labelEn": "CCTV Live",
-      "version": "0.1.7",
+      "version": "0.2.1",
       "author": "MyDouyin Official",
       "description": "21 路央视官方电视直播（CCTV-1 至 CCTV-17、中文国际欧美版与 CCTV-4K），含 EPG 节目单、正在播出提示、多云 CDN 多线路多码率切换与纯伴音线路",
       "descriptionEn": "21 official CCTV live TV channels with EPG program guide, multi-CDN redundant lines, bitrate variants, and audio-only companion streams",
@@ -33,8 +76,8 @@
         "HD Streams"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/cctv/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/cctv-0.1.7.mdp",
-      "sha256": "4fa2d9c0eec993a971ede7af4aeefeb665237c033fd17f40066f7f90ed853558",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/cctv-0.2.1.mdp",
+      "sha256": "8dbff44ab91eaf87d680afd6667828c3e828256c2c77108a90ee0403fc7d8d34",
       "official": true
     },
     {
@@ -42,7 +85,7 @@
       "name": "MyDongpian",
       "label": "懂片帝",
       "labelEn": "Dongpian",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "author": "MyDouyin Official",
       "description": "聚合电影、剧集、动漫、综艺、竖屏短剧与追剧周表，支持自然语言 AI 剧情找片与多线路弹幕播放",
       "descriptionEn": "Movies, series, anime, variety, vertical short dramas, release schedule, streaming AI plot finder, and multi-line danmaku",
@@ -76,8 +119,51 @@
         "Danmaku"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/dongpian/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/dongpian-0.1.7.mdp",
-      "sha256": "abecfedb9d327d4164e633eb63fb28728e6a8b5998c14d15c58fa1b44f6b5d3c",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/dongpian-0.1.8.mdp",
+      "sha256": "570aaf621b2e2b54dbef4dd63f9394d5c396d041ae1d2d76df21139707de1ef9",
+      "official": true
+    },
+    {
+      "id": "emby",
+      "name": "MyEmby",
+      "label": "Emby",
+      "labelEn": "Emby",
+      "version": "0.1.8",
+      "author": "MyDouyin Official",
+      "description": "纯原生 Emby 媒体库客户端：支持账号密码与 API 密钥直连、继续观看/接下来播放与动态媒体库频道、多版本 4K 原片直连与转码回退、外挂多语言特效字幕、多音轨切换、弹弹play 弹幕匹配、TMDB 元数据补全与播放进度双向同步",
+      "descriptionEn": "Native Emby client with password & API key auth, Continue Watching, Next Up, dynamic library channels, multi-version 4K DirectPlay & HLS transcode fallback, external multi-format subtitles, multi-audio tracks, Dandanplay danmaku, TMDB enrichment, and playback progress sync",
+      "group": "vod_drama",
+      "accentColor": "#52B54B",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "suggest",
+        "danmaku",
+        "interact",
+        "settings",
+        "play_progress"
+      ],
+      "tags": [
+        "官方精选",
+        "Emby",
+        "NAS 媒体库",
+        "原片直连",
+        "弹幕",
+        "进度同步"
+      ],
+      "tagsEn": [
+        "Official",
+        "Emby",
+        "NAS Media",
+        "DirectPlay",
+        "Danmaku",
+        "Progress Sync"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/emby/icon.png",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/emby-0.1.8.mdp",
+      "sha256": "5df025581e26246fcf1697ed30be2c60f9d32e7103e7781e035962d3ee14b265",
       "official": true
     },
     {
@@ -85,7 +171,7 @@
       "name": "MyIns",
       "label": "Instagram",
       "labelEn": "Instagram",
-      "version": "0.1.11",
+      "version": "0.1.13",
       "author": "MyDouyin Official",
       "description": "Instagram 图文、多图轮播与 Reels 短视频：推荐与分类瀑布流、博主主页、关键词与话题搜索、无损原图浏览、多码率视频播放、评论互动与网页/Cookie 登录",
       "descriptionEn": "Instagram photos, carousels, and Reels: masonry waterfall feeds, discovery channels, creator profiles, search, full-resolution gallery viewer, multi-bitrate video playback, comments, interactions, and Web/Cookie sign-in",
@@ -119,8 +205,53 @@
         "Waterfall"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/ins/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/ins-0.1.11.mdp",
-      "sha256": "3cb72fb18542d22292cc570b6e3e6b77d935367178251907f824ff0e0de98371",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/ins-0.1.13.mdp",
+      "sha256": "3b3ebf797112e8d89b5a3c573c096f60923c8961c29a31efa4e1ba5d2bd79dbf",
+      "official": true
+    },
+    {
+      "id": "jellyfin",
+      "name": "MyJellyfin",
+      "label": "Jellyfin",
+      "labelEn": "Jellyfin",
+      "version": "0.1.4",
+      "author": "MyDouyin Official",
+      "description": "纯原生 Jellyfin 媒体库客户端：支持账号密码与 API 密钥及 Quick Connect 直连（兼容 10.8 至 10.11+）、继续观看/接下来播放与动态媒体库频道、多版本 4K 原片直连与 HLS 转码回退、外挂多语言字幕、多音轨切换、弹弹play 弹幕匹配、TMDB 元数据补全与播放进度双向同步",
+      "descriptionEn": "Native Jellyfin client (10.8–10.11+) with password, API key & Quick Connect auth, Continue Watching, Next Up, dynamic library channels, multi-version 4K DirectPlay & HLS transcode fallback, external multi-format subtitles, multi-audio tracks, Dandanplay danmaku, TMDB enrichment, and playback progress sync",
+      "group": "vod_drama",
+      "accentColor": "#00A4DC",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "suggest",
+        "danmaku",
+        "interact",
+        "settings",
+        "play_progress"
+      ],
+      "tags": [
+        "官方精选",
+        "Jellyfin",
+        "NAS 媒体库",
+        "Quick Connect",
+        "原片直连",
+        "弹幕",
+        "进度同步"
+      ],
+      "tagsEn": [
+        "Official",
+        "Jellyfin",
+        "NAS Media",
+        "Quick Connect",
+        "DirectPlay",
+        "Danmaku",
+        "Progress Sync"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/jellyfin/icon.png",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/jellyfin-0.1.4.mdp",
+      "sha256": "be2efe24fa30168542b2633f686dc3bc9ceae1e43fcbf130ac6fae96f3594932",
       "official": true
     },
     {
@@ -139,7 +270,8 @@
         "catalog",
         "detail",
         "search",
-        "suggest"
+        "suggest",
+        "audio"
       ],
       "tags": [
         "官方精选",
@@ -157,7 +289,7 @@
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/radio/icon.png",
       "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/radio-0.1.2.mdp",
-      "sha256": "4a14db1f792a9d573891ef774057ac802b4a46d20c2f85476fcb11884dadd276",
+      "sha256": "08db2c887c30f3d220043f8f90e8aceac23b267cba1dadc68dace4215b4149fe",
       "official": true
     },
     {
@@ -165,7 +297,7 @@
       "name": "MyReddit",
       "label": "Reddit",
       "labelEn": "Reddit",
-      "version": "0.1.5",
+      "version": "0.1.7",
       "author": "MyDouyin Official",
       "description": "Reddit 社区信息流与讨论：首页推荐、全站热门、分类与自选 Subreddit、多图图集、v.redd.it 音视频播放、跨站转发、外链卡片、多级嵌套评论排序与投票收藏互动，支持 Cookie 导入与可选 OAuth Token",
       "descriptionEn": "Reddit feeds and discussions: Home, Popular, Explore and pinned Subreddits, full image galleries, v.redd.it HLS/MP4 videos, crossposts, link cards, nested comment trees with sorting, voting/saving/commenting, Cookie import and optional OAuth Bearer token",
@@ -200,8 +332,8 @@
         "OAuth"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/reddit/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/reddit-0.1.5.mdp",
-      "sha256": "522109b60a829ebf0d21e351ac90dd1898f46c68fdd0447f13a5f4cec3582b87",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/reddit-0.1.7.mdp",
+      "sha256": "2c6977f1841f5595c44ceefc2591a85e12e03054f23e6d0d78dede12b370fc20",
       "official": true
     },
     {
@@ -209,7 +341,7 @@
       "name": "MyTwitter",
       "label": "推特",
       "labelEn": "X (Twitter)",
-      "version": "0.1.3",
+      "version": "0.1.5",
       "author": "MyDouyin Official",
       "description": "X (Twitter) 推文与视频时间线：免登录浏览热门趋势与话题，支持内置网页登录与 Cookie 导入，含为你推荐/正在关注/书签/个人资料、蓝V认证、Grok 自动翻译、转推与引用、文章卡片及评论互动",
       "descriptionEn": "X (Twitter) posts and video timeline: guest trending and topics, built-in WebView and Cookie sign-in, For You, Following, Bookmarks, Profile, verified badges, Grok auto-translation, retweets, articles, and replies",
@@ -242,8 +374,50 @@
         "Auto-Translate"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/twitter/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/twitter-0.1.3.mdp",
-      "sha256": "9109a4e54f77a4745cbef4e4ee98fc1314f2a9bdfb8214f24f2b060726fb52bf",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/twitter-0.1.5.mdp",
+      "sha256": "0b900633e22e9295207cb4f55264b5baa7a63244184be7ac078760b301d485c8",
+      "official": true
+    },
+    {
+      "id": "webdav",
+      "name": "MyWebDAV",
+      "label": "网盘影视",
+      "labelEn": "WebDAV",
+      "version": "0.1.4",
+      "author": "MyDouyin Official",
+      "description": "直接播放 Alist / OpenList 与任意 WebDAV 里的影视：多服务器、文件夹浏览与海报墙、按文件名自动整理剧集和电影、原片直连与 302 直链、同目录外挂字幕、继续观看、可选 TMDB 海报简介与弹弹play 弹幕，服务器不转码，低性能主机也流畅",
+      "descriptionEn": "Play films and series straight from Alist, OpenList or any WebDAV server: multiple servers, folder browsing and a poster wall organized from file names, DirectPlay with 302 links, sidecar subtitles, Continue Watching, optional TMDB metadata and Dandanplay danmaku, with no server-side transcoding",
+      "group": "vod_drama",
+      "accentColor": "#0D9488",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "suggest",
+        "danmaku",
+        "settings",
+        "play_progress"
+      ],
+      "tags": [
+        "官方精选",
+        "Alist",
+        "WebDAV",
+        "网盘影视",
+        "原片直连",
+        "弹幕"
+      ],
+      "tagsEn": [
+        "Official",
+        "Alist",
+        "WebDAV",
+        "Cloud Drive",
+        "DirectPlay",
+        "Danmaku"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/webdav/icon.png",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/webdav-0.1.4.mdp",
+      "sha256": "630086c78c45aad74646251e1a6376db2d965dce74ab35f651fb8eeffcfad6fb",
       "official": true
     },
     {
@@ -251,7 +425,7 @@
       "name": "MyWXRead",
       "label": "微信读书",
       "labelEn": "WeRead",
-      "version": "0.2.7",
+      "version": "0.2.10",
       "author": "MyDouyin Official",
       "description": "微信读书：微信扫码登录，书架与阅读进度和网页/App 同步，榜单分类与搜索，EPUB/TXT 正文与插图，付费章试读，书评",
       "descriptionEn": "WeChat Read: WeChat QR sign-in, shelf and reading progress synced with the web and app, rankings, categories and search, EPUB/TXT chapters with pictures, paid-chapter previews, book reviews",
@@ -263,6 +437,7 @@
         "search",
         "suggest",
         "reader",
+        "chapter_notes",
         "comments",
         "cookie_auth",
         "qr_login"
@@ -284,8 +459,8 @@
         "Reviews"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/weread/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/weread-0.2.7.mdp",
-      "sha256": "45a9eda596450929d3a42e178ce112032d1c0aaad58908a5aa94b325594bf6c9",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/weread-0.2.10.mdp",
+      "sha256": "7ae5f678dc09de426476c0a7f90b665f45c4fc2dc80b5aaef2005c00a9c7e565",
       "official": true
     },
     {
@@ -293,7 +468,7 @@
       "name": "MyXHS",
       "label": "小红书",
       "labelEn": "Xiaohongshu",
-      "version": "0.2.13",
+      "version": "0.2.15",
       "author": "MyDouyin Official",
       "description": "小红书图文与视频笔记：推荐/频道信息流、综合与视频搜索、图文图集浏览、视频多码率播放、评论区与楼中楼，支持扫码登录与 Cookie 导入",
       "descriptionEn": "Xiaohongshu (RED) image-and-video notes: recommended feed and category channels, search with sort and type filters, gallery reader, multi-bitrate playback, comments with nested replies, QR login and cookie import",
@@ -328,8 +503,8 @@
         "Comments"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/xhs/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/xhs-0.2.13.mdp",
-      "sha256": "f9c0154ac6ac2b8a91662b6cd9fc5ba2d232e491537190b35903973a0ce80d73",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/xhs-0.2.15.mdp",
+      "sha256": "d550e6a615a0efb9ef69971f925007ef63f6bdc9bb257b42c911596682b22753",
       "official": true
     },
     {
@@ -385,7 +560,7 @@
       "name": "MyZhihu",
       "label": "知乎",
       "labelEn": "Zhihu",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "author": "MyDouyin Official",
       "description": "知乎问答、热榜、专栏长文、想法图集与知乎视频：免登录看全站热榜，支持多回答目录阅读、高清插图、视频播放、评论互动与扫码/Cookie 登录",
       "descriptionEn": "Zhihu Q&A, Hot List, Zhuanlan articles, Pin photo galleries, and ZVideos: guest hot list, multi-answer chapter reader with HD images, MP4 playback, comments, interactions, and QR/Cookie sign-in",
@@ -422,8 +597,8 @@
         "QR Login"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/zhihu/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/zhihu-0.1.5.mdp",
-      "sha256": "4005935640ef534f6afdc35301871c6a29d464a2eb025ff19fb072d73d41f10d",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/zhihu-0.1.6.mdp",
+      "sha256": "4494f26e3cf3ff4f0c56396e46cc20c13ac0782048f3fbf9f48730277618e52e",
       "official": true
     }
   ]

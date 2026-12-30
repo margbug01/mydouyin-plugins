@@ -5,6 +5,8 @@
   "scripts": {
     "build": "python3 scripts/build-market.py",
     "check": "python3 scripts/build-market.py --check",
+    "sync": "python3 scripts/sync-from-mydouyin.py",
+    "verify": "python3 scripts/build-market.py --check --verify-bin",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {

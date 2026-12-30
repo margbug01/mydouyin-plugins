@@ -1,0 +1,9 @@
+{
+  "labelEn": "Emby",
+  "author": "MyDouyin Official",
+  "description": "纯原生 Emby 媒体库客户端：支持账号密码与 API 密钥直连、继续观看/接下来播放与动态媒体库频道、多版本 4K 原片直连与转码回退、外挂多语言特效字幕、多音轨切换、弹弹play 弹幕匹配、TMDB 元数据补全与播放进度双向同步",
+  "descriptionEn": "Native Emby client with password & API key auth, Continue Watching, Next Up, dynamic library channels, multi-version 4K DirectPlay & HLS transcode fallback, external multi-format subtitles, multi-audio tracks, Dandanplay danmaku, TMDB enrichment, and playback progress sync",
+  "tags": ["官方精选", "Emby", "NAS 媒体库", "原片直连", "弹幕", "进度同步"],
+  "tagsEn": ["Official", "Emby", "NAS Media", "DirectPlay", "Danmaku", "Progress Sync"],
+  "official": true
+}

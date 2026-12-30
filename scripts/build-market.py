@@ -9,8 +9,11 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import struct
+import subprocess
 import sys
+import tempfile
 import zipfile
 import zlib
 
@@ -30,6 +33,85 @@ def read_json(path: Path) -> dict:
 		return json.loads(path.read_text(encoding="utf-8"))
 	except Exception as exc:
 		fail(f"invalid JSON in {path}: {exc}")
+
+
+SCHEMA_TYPES = {"object": dict, "array": list, "string": str, "boolean": bool, "integer": int, "number": (int, float)}
+# MyDouyin acts on these capabilities, but its schema generator leaves them out.
+UNLISTED_CAPABILITIES = ["transcript"]
+SCHEMA_NOTES = {"$schema", "$id", "$defs", "$comment", "title", "description"}
+
+
+def schema_errors(value: object, schema: dict, root: dict, at: str = "") -> list[str]:
+	"""Check value against the JSON Schema keywords manifest.schema.json uses."""
+	where = at or "manifest"
+	errors: list[str] = []
+	for key, want in schema.items():
+		if key in SCHEMA_NOTES:
+			continue
+		if key == "$ref":
+			errors += schema_errors(value, root["$defs"][want.removeprefix("#/$defs/")], root, at)
+		elif key == "type":
+			# bool is an int in Python, but not in JSON.
+			if not isinstance(value, SCHEMA_TYPES[want]) or (isinstance(value, bool) and want != "boolean"):
+				return [f"{where}: want {want}, got {json.dumps(value, ensure_ascii=False)}"]
+		elif key == "enum":
+			if value not in want:
+				errors.append(f"{where}: {json.dumps(value, ensure_ascii=False)} is not one of {', '.join(map(str, want))}")
+		elif key == "required":
+			if isinstance(value, dict):
+				errors += [f"{where}: missing required field {name!r}" for name in want if name not in value]
+		elif key == "properties":
+			if isinstance(value, dict):
+				for name in value.keys() & want.keys():
+					errors += schema_errors(value[name], want[name], root, f"{at}.{name}" if at else name)
+		elif key == "additionalProperties" and isinstance(want, bool):
+			if isinstance(value, dict) and not want:
+				errors += [f"{where}: unknown field {name!r}" for name in value if name not in schema.get("properties", {})]
+		elif key == "items":
+			if isinstance(value, list):
+				for i, item in enumerate(value):
+					errors += schema_errors(item, want, root, f"{at}[{i}]")
+		elif key == "pattern":
+			if isinstance(value, str) and not re.search(want, value):
+				errors.append(f"{where}: {value!r} does not match {want}")
+		elif key == "minLength":
+			if isinstance(value, str) and len(value) < want:
+				errors.append(f"{where}: want at least {want} character(s)")
+		elif key in ("minimum", "maximum"):
+			if isinstance(value, (int, float)) and (value < want if key == "minimum" else value > want):
+				errors.append(f"{where}: {value} is outside the {key} {want}")
+		else:
+			fail(f"sdk/manifest.schema.json uses {key!r}, which schema_errors() does not check yet")
+	return errors
+
+
+def verify_with_binary(binary: Path, plugin_dirs: list[Path]) -> None:
+	"""Run `mydouyin plugin verify` on each plugin, stopping at the first failure."""
+	binary = binary.expanduser().resolve()
+	if not binary.is_file():
+		fail(f"--verify-bin: no such file: {binary}")
+	# MyDouyin sets up its profile before it reads the command, so give it an
+	# empty one instead of the user's.
+	with tempfile.TemporaryDirectory(prefix="mydouyin-verify-") as home:
+		env = dict(os.environ, MYGO_DEV="1")
+		for key in ("HOME", "USERPROFILE", "AppData", "LocalAppData", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
+			env[key] = home
+		for pdir in plugin_dirs:
+			try:
+				proc = subprocess.run(
+					[str(binary), "plugin", "verify", str(pdir)],
+					env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+					encoding="utf-8", errors="replace", timeout=120,
+				)
+			except (OSError, subprocess.TimeoutExpired) as exc:
+				fail(f"{pdir.name}: plugin verify did not finish: {exc}")
+			lines = proc.stdout.splitlines()
+			if proc.returncode != 0 or f"PASS {pdir.name}" not in lines:
+				fail(f"{pdir.name}: plugin verify failed (exit {proc.returncode})\n{proc.stdout}")
+			print(f"VERIFIED {pdir.name}", flush=True)
+			for line in lines:
+				if "[WARN]" in line:
+					print(line, flush=True)
 
 
 def verify_icon_assets(pdir: Path, manifest: dict) -> None:
@@ -144,7 +226,7 @@ def write_atomic(path: Path, data: bytes) -> None:
 	tmp.replace(path)
 
 
-def build_all(repo_root: Path, base_url: str, out_dir: Path, index_path: Path, check_only: bool) -> None:
+def build_all(repo_root: Path, base_url: str, out_dir: Path, index_path: Path, check_only: bool, verify_bin: Path | None) -> None:
 	plugins_root = repo_root / "plugins"
 	if not plugins_root.is_dir():
 		fail(f"missing plugins directory: {plugins_root}")
@@ -156,6 +238,8 @@ def build_all(repo_root: Path, base_url: str, out_dir: Path, index_path: Path, c
 	if not plugin_dirs:
 		fail("no plugins found under plugins/")
 
+	schema = read_json(repo_root / "sdk" / "manifest.schema.json")
+	schema["properties"]["capabilities"]["items"]["enum"] += UNLISTED_CAPABILITIES
 	expected_archives: dict[str, bytes] = {}
 	market_items: list[dict] = []
 
@@ -164,6 +248,9 @@ def build_all(repo_root: Path, base_url: str, out_dir: Path, index_path: Path, c
 		if not manifest_path.is_file():
 			fail(f"missing manifest.json in {pdir}")
 		manifest = read_json(manifest_path)
+		errors = schema_errors(manifest, schema, schema)
+		if errors:
+			fail(f"{manifest_path} does not follow sdk/manifest.schema.json:\n  " + "\n  ".join(errors))
 
 		pid = str(manifest.get("id", "")).strip()
 		if not pid or pid != pdir.name:
@@ -225,6 +312,9 @@ def build_all(repo_root: Path, base_url: str, out_dir: Path, index_path: Path, c
 			item["official"] = True
 
 		market_items.append(item)
+
+	if verify_bin:
+		verify_with_binary(verify_bin, plugin_dirs)
 
 	index_obj = {"plugins": market_items}
 	index_bytes = (json.dumps(index_obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
@@ -297,6 +387,12 @@ def main() -> None:
 		action="store_true",
 		help="Verify dist/*.mdp and index.json are up-to-date without writing files",
 	)
+	parser.add_argument(
+		"--verify-bin",
+		type=Path,
+		metavar="MYDOUYIN",
+		help="Also run `MYDOUYIN plugin verify` on every plugin with this mydouyin binary",
+	)
 	args = parser.parse_args()
 	base_url = R2_BASE_URL if args.r2 else args.base_url
 	build_all(
@@ -305,6 +401,7 @@ def main() -> None:
 		out_dir=Path(args.dist_dir),
 		index_path=Path(args.index),
 		check_only=args.check,
+		verify_bin=args.verify_bin,
 	)
 
 
