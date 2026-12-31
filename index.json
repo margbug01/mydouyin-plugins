@@ -145,6 +145,10 @@
         "settings",
         "play_progress"
       ],
+      "requires": [
+        "kit.v1"
+      ],
+      "minAppVersion": "0.3.46",
       "tags": [
         "官方精选",
         "Emby",
@@ -231,6 +235,10 @@
         "settings",
         "play_progress"
       ],
+      "requires": [
+        "kit.v1"
+      ],
+      "minAppVersion": "0.3.46",
       "tags": [
         "官方精选",
         "Jellyfin",
@@ -275,6 +283,10 @@
         "suggest",
         "danmaku"
       ],
+      "requires": [
+        "kit.v1"
+      ],
+      "minAppVersion": "0.3.46",
       "tags": [
         "官方精选",
         "追剧周表",
@@ -441,6 +453,10 @@
         "settings",
         "play_progress"
       ],
+      "requires": [
+        "kit.v1"
+      ],
+      "minAppVersion": "0.3.46",
       "tags": [
         "官方精选",
         "Alist",

@@ -237,6 +237,11 @@ def build_all(repo_root: Path, base_url: str, out_dir: Path, index_path: Path, c
 		fail("no plugins found under plugins/")
 
 	schema = read_json(repo_root / "sdk" / "manifest.schema.json")
+	since = {
+		str(f["name"]).strip(): str(f.get("since", "")).strip()
+		for f in read_json(repo_root / "sdk" / "compat-matrix.json").get("features", [])
+		if str(f.get("name", "")).strip()
+	}
 	expected_archives: dict[str, bytes] = {}
 	market_items: list[dict] = []
 
@@ -296,6 +301,14 @@ def build_all(repo_root: Path, base_url: str, out_dir: Path, index_path: Path, c
 		caps = manifest.get("capabilities")
 		if isinstance(caps, list) and caps:
 			item["capabilities"] = [str(c).strip() for c in caps if str(c).strip()]
+		reqs = manifest.get("requires")
+		if isinstance(reqs, list):
+			clean_reqs = [str(r).strip() for r in reqs if str(r).strip()]
+			if clean_reqs:
+				item["requires"] = clean_reqs
+				versions = [since[r] for r in clean_reqs if since.get(r)]
+				if versions:
+					item["minAppVersion"] = max(versions, key=lambda v: [int(n) for n in v.lstrip("vV").split(".") if n.isdigit()])
 		if isinstance(meta.get("tags"), list) and meta["tags"]:
 			item["tags"] = [str(t).strip() for t in meta["tags"] if str(t).strip()]
 		if isinstance(meta.get("tagsEn"), list) and meta["tagsEn"]:
