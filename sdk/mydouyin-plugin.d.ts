@@ -612,6 +612,7 @@ export interface CatalogCard {
   author_avatar_square?: boolean;
   reposted_by?: string;
   reply_to?: string;
+  reply_to_id?: string;
   pinned?: boolean;
   link_card?: LinkCard;
   time_text?: string;
@@ -806,6 +807,7 @@ export interface QuotedPost {
   text?: string;
   poster_url?: string;
   poster_aspect?: number;
+  media?: GalleryImage[];
   playable?: boolean;
   translation?: PostTranslation;
   translatable?: boolean;

@@ -108,18 +108,26 @@ def plugin_files(pdir: Path) -> dict[str, bytes]:
 	return files
 
 
+def normalize_synced_ts(files: dict[str, bytes]) -> dict[str, bytes]:
+	"""Rewrite MyDouyin repo-relative SDK type imports to this repo's types/ shim."""
+	return {
+		rel: data.replace(b'"../../../../sdk/mydouyin-plugin"', b'"../../types/mydouyin-plugin"') if rel.endswith(".ts") else data
+		for rel, data in files.items()
+	}
+
+
 def patched_files(pid: str, src: Path) -> dict[str, bytes]:
 	"""MyDouyin's files with this repository's patch for the plugin applied."""
 	patch = REPO / "patches" / f"{pid}.patch"
 	if not patch.is_file():
-		return plugin_files(src)
+		return normalize_synced_ts(plugin_files(src))
 	with tempfile.TemporaryDirectory(prefix="mydouyin-sync-") as tmp:
 		stage = Path(tmp) / pid
 		shutil.copytree(src, stage)
 		proc = subprocess.run(["git", "apply", str(patch)], cwd=stage, capture_output=True, text=True)
 		if proc.returncode != 0:
 			fail(f"{patch} no longer applies; delete it if MyDouyin has the fix, or redo it:\n{proc.stderr}")
-		return plugin_files(stage)
+		return normalize_synced_ts(plugin_files(stage))
 
 
 def sync_plugin(pid: str, src: Path, seeds: dict[str, dict]) -> None:

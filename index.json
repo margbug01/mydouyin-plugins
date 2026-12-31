@@ -255,6 +255,48 @@
       "official": true
     },
     {
+      "id": "kanju",
+      "name": "MyKanju",
+      "label": "看剧AI",
+      "labelEn": "Kanju AI",
+      "version": "0.1.0",
+      "author": "MyDouyin Official",
+      "description": "看剧AI 的电影、剧集、动漫、综艺与短剧：每周追剧表、片库筛选与搜索、多线路播放、弹幕和链接直开，免登录，入口打不开时自动换线路域名",
+      "descriptionEn": "Movies, series, anime, variety and short dramas from Kanju AI: weekly release schedules, library filters and search, multi-line playback, danmaku and direct links, with no sign-in and automatic fallback to another domain",
+      "group": "vod_drama",
+      "accentColor": "#D97706",
+      "capabilities": [
+        "home",
+        "catalog",
+        "short_drama",
+        "calendar",
+        "detail",
+        "search",
+        "suggest",
+        "danmaku"
+      ],
+      "tags": [
+        "官方精选",
+        "追剧周表",
+        "影视",
+        "短剧",
+        "多线路",
+        "弹幕"
+      ],
+      "tagsEn": [
+        "Official",
+        "Schedule",
+        "Movies & TV",
+        "Short Dramas",
+        "Multi-Line",
+        "Danmaku"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/kanju/icon.png",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/kanju-0.1.0.mdp",
+      "sha256": "b446fdf1f893c0c889def284d62e34309172cfcee10bf3e05e2b4bb976277366",
+      "official": true
+    },
+    {
       "id": "radio",
       "name": "MyRadio",
       "label": "网络电台",
@@ -341,7 +383,7 @@
       "name": "MyTwitter",
       "label": "推特",
       "labelEn": "X (Twitter)",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "author": "MyDouyin Official",
       "description": "X (Twitter) 推文与视频时间线：免登录浏览热门趋势与话题，支持内置网页登录与 Cookie 导入，含为你推荐/正在关注/书签/个人资料、蓝V认证、Grok 自动翻译、转推与引用、文章卡片及评论互动",
       "descriptionEn": "X (Twitter) posts and video timeline: guest trending and topics, built-in WebView and Cookie sign-in, For You, Following, Bookmarks, Profile, verified badges, Grok auto-translation, retweets, articles, and replies",
@@ -374,8 +416,8 @@
         "Auto-Translate"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/twitter/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/twitter-0.1.5.mdp",
-      "sha256": "0b900633e22e9295207cb4f55264b5baa7a63244184be7ac078760b301d485c8",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/twitter-0.1.6.mdp",
+      "sha256": "eea3a6e1d562a48db72419df9f82caaf67f8666bfc8a672ec085bf302e2861d0",
       "official": true
     },
     {

@@ -1,0 +1,9 @@
+{
+  "labelEn": "Kanju AI",
+  "author": "MyDouyin Official",
+  "description": "看剧AI 的电影、剧集、动漫、综艺与短剧：每周追剧表、片库筛选与搜索、多线路播放、弹幕和链接直开，免登录，入口打不开时自动换线路域名",
+  "descriptionEn": "Movies, series, anime, variety and short dramas from Kanju AI: weekly release schedules, library filters and search, multi-line playback, danmaku and direct links, with no sign-in and automatic fallback to another domain",
+  "tags": ["官方精选", "追剧周表", "影视", "短剧", "多线路", "弹幕"],
+  "tagsEn": ["Official", "Schedule", "Movies & TV", "Short Dramas", "Multi-Line", "Danmaku"],
+  "official": true
+}
