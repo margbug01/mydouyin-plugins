@@ -267,13 +267,15 @@
       "name": "MyKanju",
       "label": "看剧AI",
       "labelEn": "Kanju AI",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": "MyDouyin Official",
       "description": "看剧AI 的电影、剧集、动漫、综艺与短剧：每周追剧表、片库筛选与搜索、多线路播放、弹幕和链接直开，免登录，入口打不开时自动换线路域名",
       "descriptionEn": "Movies, series, anime, variety and short dramas from Kanju AI: weekly release schedules, library filters and search, multi-line playback, danmaku and direct links, with no sign-in and automatic fallback to another domain",
       "group": "vod_drama",
       "accentColor": "#D97706",
       "capabilities": [
+        "cookie_auth",
+        "play_progress",
         "home",
         "catalog",
         "short_drama",
@@ -304,8 +306,8 @@
         "Danmaku"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/kanju/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/kanju-0.1.0.mdp",
-      "sha256": "b446fdf1f893c0c889def284d62e34309172cfcee10bf3e05e2b4bb976277366",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/kanju-0.1.1.mdp",
+      "sha256": "46bb742fe4788c0bbb03b0789ba4bfcc9711a84d425a316031d265f4e241c4e9",
       "official": true
     },
     {
@@ -437,7 +439,7 @@
       "name": "MyWebDAV",
       "label": "网盘影视",
       "labelEn": "WebDAV",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "author": "MyDouyin Official",
       "description": "直接播放 Alist / OpenList 与任意 WebDAV 里的影视：多服务器、文件夹浏览与海报墙、按文件名自动整理剧集和电影、原片直连与 302 直链、同目录外挂字幕、继续观看、可选 TMDB 海报简介与弹弹play 弹幕，服务器不转码，低性能主机也流畅",
       "descriptionEn": "Play films and series straight from Alist, OpenList or any WebDAV server: multiple servers, folder browsing and a poster wall organized from file names, DirectPlay with 302 links, sidecar subtitles, Continue Watching, optional TMDB metadata and Dandanplay danmaku, with no server-side transcoding",
@@ -474,8 +476,8 @@
         "Danmaku"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/webdav/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/webdav-0.1.4.mdp",
-      "sha256": "630086c78c45aad74646251e1a6376db2d965dce74ab35f651fb8eeffcfad6fb",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/webdav-0.1.5.mdp",
+      "sha256": "3370bc87e4dcc3941df232bc80a13a52f19493aaa6acaf8cb958d8c6027c475d",
       "official": true
     },
     {
@@ -526,7 +528,7 @@
       "name": "MyXHS",
       "label": "小红书",
       "labelEn": "Xiaohongshu",
-      "version": "0.2.15",
+      "version": "0.2.16",
       "author": "MyDouyin Official",
       "description": "小红书图文与视频笔记：推荐/频道信息流、综合与视频搜索、图文图集浏览、视频多码率播放、评论区与楼中楼，支持扫码登录与 Cookie 导入",
       "descriptionEn": "Xiaohongshu (RED) image-and-video notes: recommended feed and category channels, search with sort and type filters, gallery reader, multi-bitrate playback, comments with nested replies, QR login and cookie import",
@@ -561,8 +563,8 @@
         "Comments"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/xhs/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/xhs-0.2.15.mdp",
-      "sha256": "d550e6a615a0efb9ef69971f925007ef63f6bdc9bb257b42c911596682b22753",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/xhs-0.2.16.mdp",
+      "sha256": "5657d641dfce6824163869ca90552a2d77a52f40346677c4f27d4a28990b35e3",
       "official": true
     },
     {

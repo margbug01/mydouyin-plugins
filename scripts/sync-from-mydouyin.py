@@ -74,7 +74,7 @@ def sync_sdk(source: Path) -> None:
 def seed_market_items(source: Path) -> dict[str, dict]:
 	"""Read the literal cards SeedMarketItems() returns in market.go."""
 	path = source / "internal" / "plugin" / "market.go"
-	match = re.search(r"^func SeedMarketItems\(\).*?^\treturn \[\]MarketItem\{\n(.*?)^\t\}\n", path.read_text(encoding="utf-8"), re.M | re.S)
+	match = re.search(r"^func SeedMarketItems\(\).*?^\t(?:return |items := )\[\]MarketItem\{\n(.*?)^\t\}\n", path.read_text(encoding="utf-8"), re.M | re.S)
 	if not match:
 		fail(f"no SeedMarketItems() list in {path}")
 	items: dict[str, dict] = {}
