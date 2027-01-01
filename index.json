@@ -267,7 +267,7 @@
       "name": "MyKanju",
       "label": "看剧AI",
       "labelEn": "Kanju AI",
-      "version": "0.1.1",
+      "version": "0.1.3",
       "author": "MyDouyin Official",
       "description": "看剧AI 的电影、剧集、动漫、综艺与短剧：每周追剧表、片库筛选与搜索、多线路播放、弹幕和链接直开，免登录，入口打不开时自动换线路域名",
       "descriptionEn": "Movies, series, anime, variety and short dramas from Kanju AI: weekly release schedules, library filters and search, multi-line playback, danmaku and direct links, with no sign-in and automatic fallback to another domain",
@@ -306,8 +306,8 @@
         "Danmaku"
       ],
       "iconUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/plugins/kanju/icon.png",
-      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/kanju-0.1.1.mdp",
-      "sha256": "46bb742fe4788c0bbb03b0789ba4bfcc9711a84d425a316031d265f4e241c4e9",
+      "downloadUrl": "https://raw.githubusercontent.com/margbug01/mydouyin-plugins/main/dist/kanju-0.1.3.mdp",
+      "sha256": "32059cae121cfcc300fc07020ed49cab352cbbd3340972b9a2d9ee79d180efc8",
       "official": true
     },
     {
